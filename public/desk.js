@@ -1,0 +1,62 @@
+'use strict';
+const by=id=>document.getElementById(id);
+const seed=()=>[{id:1,run:40,ready:true},{id:2,run:15,ready:false},{id:3,run:25,ready:true}];
+let queue=seed(),next=4,snapshot='';
+function draw(){
+  by('queue').replaceChildren();
+  for(const job of queue){
+    const row=document.createElement('div');
+    row.className='ticket';
+    row.innerHTML='<b>T'+job.id+'</b><label>Run (min)<input type="number" min="1" max="1440" value="'+job.run+'" aria-label="Ticket '+job.id+' run minutes"></label><label><input type="checkbox" '+(job.ready?'checked':'')+' aria-label="Ticket '+job.id+' ready"> Ready</label><button aria-label="Remove ticket '+job.id+'">×</button><span id="why'+job.id+'"></span>';
+    const [duration,ready]=row.querySelectorAll('input');
+    duration.oninput=()=>{job.run=duration.valueAsNumber;update()};
+    ready.onchange=()=>{job.ready=ready.checked;update()};
+    row.querySelector('button').onclick=()=>{queue=queue.filter(j=>j!==job);draw();by('add').focus()};
+    by('queue').append(row);
+  }
+  by('count').textContent=queue.length+' / 50';
+  if(!queue.length)by('queue').textContent='No tickets yet. Add one to check a job.';
+  by('add').disabled=queue.length>=50;
+  update();
+}
+function update(){
+  const fields={};
+  for(const el of document.querySelectorAll('main>div.layout>section input,select'))fields[el.id]=el.type==='number'?el.valueAsNumber:el.value;
+  const r=plan(fields,queue), pick=r.pick;
+  let title=r.error?'Review inputs':r.hold?'Slot on hold':pick?'Offer ticket T'+pick.id:'No ready job fits';
+  const detail=r.error||r.hold||(pick?'Finish by '+r.finish+' including cleanup. '+(r.available-pick.run)+' min spare. Confirm in your booking system.':'Keep the line in order. Recheck the hard stop and readiness.');
+  by('summary').innerHTML='<div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><h2>'+title+'</h2><p>'+detail+'</p>';
+  by('early').disabled=!(minute(fields.now)>minute(fields.start));
+  by('extend').disabled=!(minute(fields.end)<=1434);
+  if(!r.error){
+    const parts=[['Setup',fields.setup],['Run',pick?.run||0],['Cleanup',fields.clean],['Spare',Math.max(0,r.available-(pick?.run||0))]];
+    if(r.available<0&&!r.hold)by('summary').innerHTML+='<p>Setup and cleanup exceed this gap by '+(-r.available)+' min.</p>';
+    if(r.available>=0&&!r.hold)by('summary').innerHTML+='<div class="scale"><span>'+fields.now+'</span><span>'+r.available+' min run capacity</span><span>'+fields.end+'</span></div><div class="bar" aria-hidden="true">'+parts.map(([,n])=>'<div style="flex:'+n+'"></div>').join('')+'</div><p class="legend">'+parts.map(([t,n])=>'<span>'+t+' '+n+'m</span>').join('')+'</p>';
+  }
+  const notes=queue.map((j,i)=>{
+    const status=by('why'+j.id);
+    status.textContent=r.error?'Check inputs':r.hold?'On hold':pick?.id===j.id?'First fit':r.rows[i].reason;
+    status.parentElement.classList.toggle('selected',pick?.id===j.id);
+    return 'T'+j.id+' / '+(j.run||'?')+' min / '+status.textContent;
+  });
+  by('receipt').disabled=!!r.error;
+  snapshot=['BenchShare | Planning only. Verify with staff. No booking made.',...Object.entries(fields).map(([k,v])=>k+' = '+v),title,detail,...notes].join('\n');
+}
+by('receipt').onclick=()=>{
+  const a=document.createElement('a');
+  a.download='benchshare-decision.txt';
+  a.href=URL.createObjectURL(new Blob([snapshot],{type:'text/plain'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+by('add').onclick=()=>{queue.push({id:next++,run:15,ready:false});draw();by('queue').lastChild.querySelector('input').focus()};
+by('early').onclick=()=>{by('now').value=clock(minute(by('now').value)-1);update()};
+by('extend').onclick=()=>{by('end').value=clock(minute(by('end').value)+5);update()};
+by('reset').onclick=()=>{
+  for(const el of document.querySelectorAll('.fields input'))el.value=el.defaultValue;
+  by('station').selectedIndex=0;by('release').selectedIndex=1;
+  queue=seed();next=4;draw();
+};
+for(const el of document.querySelectorAll('main>div.layout>section input,select'))el.oninput=()=>{
+  if(el.id==='station'){queue.forEach(j=>j.ready=false);by('release').value='pending';draw()}else update()
+};
+draw();

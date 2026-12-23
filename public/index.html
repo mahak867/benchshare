@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BenchShare · Standby desk</title>
+<link rel="stylesheet" href="desk.css"><script defer src="match.js"></script><script defer src="desk.js"></script></head>
+<body><header><strong><i aria-hidden="true"></i>BenchShare</strong><div class="pair"><span class="mode">Local simulation</span><button id="reset">Reset demo</button></div></header>
+<main><div class="intro"><div><p class="eyebrow">MAKERSPACE OPERATIONS</p><h1>Standby desk</h1></div><p>Plan a gap between bookings. This local example never updates reservations or approves machine use.</p></div><div class="layout">
+<section><h2>Booking window</h2>
+<label>Station<select id="station"><option>Vinyl cutter</option><option>Embroidery machine</option><option>Other station</option></select></label>
+<label>Staff assessment<select id="release"><option value="pending">Awaiting confirmation</option><option value="absent" selected>Confirmed no-show</option><option value="cancel">Confirmed early release</option></select></label>
+<div class="fields">
+<label>Booking start<input id="start" type="time" value="14:00"></label>
+<label>Grace (min)<input id="grace" type="number" min="0" max="120" value="15"></label>
+<label>Review time<input id="now" type="time" value="14:15"></label>
+<label>Hard stop<input id="end" type="time" value="15:00"></label>
+<label>Setup (min)<input id="setup" type="number" min="0" max="120" value="5"></label>
+<label>Cleanup (min)<input id="clean" type="number" min="0" max="120" value="5"></label></div>
+<div class="quick"><button id="early">Review 1 min earlier</button><button id="extend">Hard stop +5 min</button></div><p class="hint">All times are local, on one day. Set the hard stop to the earliest of the next booking, closure or maintenance. Use your own site policy.</p></section>
+<div class="right"><section class="result"><div id="summary" aria-live="polite"></div>
+<button id="receipt">Save decision (.txt)</button></section>
+<section><div class="pair"><h2>Standby line <small id="count"></small></h2><button id="add">+ Add ticket</button></div>
+<p class="hint">Oldest ready job that fits goes first. Check Ready only after verifying presence, training, file, materials and local limits for this station.</p>
+<div id="queue"></div></section></div></div>
+<footer>Fictional tickets · Local time snapshot · Reloading clears edits</footer>
+</main></body></html>
+

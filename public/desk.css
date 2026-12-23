@@ -1,0 +1,109 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:#172e2d;font:16px/1.5 system-ui,sans-serif}
+main,header{width:min(1060px,92%);margin:auto}
+header,.pair,strong{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{padding:19px 0;border-bottom:1px solid #cbd4ca;margin-bottom:34px}
+strong{font-size:23px;letter-spacing:-1px}
+i{display:block;width:32px;height:30px;background:repeating-linear-gradient(90deg,#087565 0 8px,transparent 8px 12px);transform:skew(-14deg)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,4.4vw,49px);line-height:1.07;letter-spacing:-.045em;margin:12px 0}
+h2{font-size:22px;letter-spacing:-.03em}
+.eyebrow{font:700 12px/1.4 monospace;letter-spacing:1.6px;color:#026859}
+.layout,.fields,.right{display:grid;gap:18px;align-items:start}
+.layout{grid-template-columns:2fr 3fr;margin:28px 0}
+.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+section{background:white;border:1px solid #d8dfd8;border-radius:20px;padding:clamp(16px,3vw,26px);min-width:0}
+label{display:block;font-size:14px;font-weight:600;margin-top:15px}
+input,button,select{font:inherit;color:inherit;min-height:42px;border:1px solid #bdccc6;border-radius:9px;padding:8px;background:white}
+input:not([type=checkbox]),select{display:block;width:100%;min-width:0;margin-top:5px;font-size:16px}
+button{font-size:14px;font-weight:650;padding:8px 14px;cursor:pointer}
+button:hover{background:#e1efe9}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #d98029;outline-offset:3px}
+.hint,footer{font-size:14px;color:#526561;margin-top:13px}
+footer{text-align:center;padding-bottom:24px}
+.result{background:#103f39;color:#f5fff7}
+.result .eyebrow{color:#c3f588}
+.result h2{font-size:clamp(28px,3vw,38px);margin:6px 0}
+.result button{margin-top:18px;color:#193931;background:#c3f588;border:none}
+.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;margin:22px 0 9px}
+.bar div{background:#85bbcd}
+.bar div:nth-child(2){background:#c3f588}
+.bar div:nth-child(3){background:#f7ba73}
+.bar div:last-child{background:#54766f}
+.legend{font-size:14px}
+.ticket{display:grid;grid-template-columns:1fr minmax(76px,90px) 1fr auto;align-items:center;gap:5px 10px;padding:12px;margin-top:12px;background:#f6f7f4;border:1px solid transparent;border-radius:12px}
+.ticket label{margin:0}
+.ticket label:last-of-type{display:flex;align-items:center;gap:3px}
+input[type=checkbox]{accent-color:#076351;width:20px}
+.ticket span{grid-column:1/-1;font-size:14px;font-weight:600}
+.selected{background:#e4f7de;border-color:#438155}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.right{min-width:0}.ticket{padding:8px;gap:5px}.ticket button{padding:6px 10px}}
+@media(max-width:360px){.ticket{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr}.pair{flex-wrap:wrap}}
+/* Operator desk */
+body{background:#f4f6f3;font-variant-numeric:tabular-nums}
+main,header{width:min(1140px,94%)}
+header{margin-bottom:24px;padding:15px 0}
+.mode,small{background:#dfece5;border-radius:30px;font-size:12px;font-weight:650;color:#245949;padding:6px 10px;letter-spacing:0;white-space:nowrap}
+.intro,.scale,.quick,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.intro>p{max-width:440px;color:#465d58;font-size:15px}
+h1{font-size:clamp(34px,4vw,48px);margin:5px 0}
+.layout{margin-top:18px;grid-template-columns:minmax(344px,2fr) minmax(0,3.4fr)}
+section{padding:21px;border-radius:16px;box-shadow:0 3px 7px #102f2310}
+label{margin-top:12px}
+.quick{margin-top:16px;flex-wrap:wrap}
+.quick button{font-size:13px;padding:7px;flex:auto;color:#076351}
+.result{position:relative;isolation:isolate;overflow:hidden;border:0;background:#093e38}
+.result:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#89c5ac55 1px,transparent 1.4px) 0 0/12px 12px;mask-image:linear-gradient(125deg,transparent 48%,black)}
+.result h2{line-height:1.15;margin:9px 0}
+.result p{font-size:15px}
+.result button{margin:0;position:absolute;right:21px;top:22px}
+.result button:hover{background:#defdb3}
+.scale{font:600 13px monospace;margin-top:18px;color:#d8f3e7}
+.bar{height:21px;gap:0;margin:7px 0 10px}
+.bar div:last-child{background:repeating-linear-gradient(120deg,#5e867f 0 4px,#42665e 4px 8px)}
+.result .legend{font-size:13px;justify-content:start;gap:6px 18px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;background:#85bbcd;width:9px;height:9px;margin-right:6px;border-radius:2px}
+.legend span:nth-child(2):before{background:#c3f588}
+.legend span:nth-child(3):before{background:#f7ba73}
+.legend span:last-child:before{background:#74968f}
+.hint{margin-top:9px;font-size:13px}
+#queue{margin-top:12px}
+.ticket{grid-template-columns:minmax(38px,1fr) 130px 86px minmax(100px,2fr) 42px;padding:9px 12px;margin-top:6px}
+.ticket b{font:700 18px monospace}
+.ticket label:first-of-type{display:flex;align-items:center;gap:6px;font-size:12px}
+.ticket input[type=number]{margin:0;width:68px}
+.ticket span{grid-row:1;grid-column:4;font-size:13px}
+.ticket button{font-size:19px;padding:0;background:transparent;border-color:transparent}
+.ticket button:hover{background:#ffe5dd}
+.selected{box-shadow:inset 4px 0 #297646}
+@media(max-width:1000px){
+.ticket{grid-template-columns:1fr minmax(76px,90px) 1fr 40px;padding:7px}
+.ticket span{grid-column:1/-1;grid-row:auto}
+.ticket label:first-of-type{display:block}
+.result button{position:static;margin-top:14px}
+}
+@media(max-width:790px){
+.layout{grid-template-columns:minmax(0,1fr)}
+.intro{display:block}.intro>p{margin-top:10px}
+section{padding:16px}.pair{flex-wrap:wrap}
+header{flex-wrap:wrap;margin-bottom:16px}
+.quick button{min-height:44px}
+}
+@media(max-width:480px){
+.layout>section{display:contents}
+.layout>section>*{grid-column:1}
+.layout{gap:9px}
+.layout>section>label,.fields label{margin:4px 0}
+.quick{margin:0}.fields{gap:2px 8px}
+.right{margin-top:8px}
+.mode{padding:4px 7px}
+header strong{font-size:20px}
+header button{padding:6px;font-size:13px}
+.scale{font-size:11px}
+}
+@media(max-width:365px){
+.ticket{grid-template-columns:1fr 1fr}
+.fields{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+.scale{flex-wrap:wrap}
+}
