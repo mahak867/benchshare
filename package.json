@@ -1,0 +1,11 @@
+{
+  "name": "benchshare",
+  "private": true,
+  "scripts": {
+    "build": "node check-source.mjs && astro build && node verify-build.mjs",
+    "test": "node check-source.mjs && node --test match.test.js desk.test.js"
+  },
+  "devDependencies": {
+    "astro": "7.5.3"
+  }
+}

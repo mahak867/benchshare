@@ -17,3 +17,7 @@ Node v24.13.0 passed all 12 tests. Two use a simulated document to check control
 ## Hosting boundary
 
 For a separately authorized Vercel preview, use this directory as the project root. vercel.json selects public as static output. No build step or environment variables are needed. Keep any preview private until competition publication terms are confirmed. The required competition host is AWS Amplify. A Vercel preview cannot satisfy that requirement.
+
+## Astro static build
+
+The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 12 behavior tests. With npm registry access run npm install then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.

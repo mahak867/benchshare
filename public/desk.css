@@ -107,3 +107,14 @@ header button{padding:6px;font-size:13px}
 .fields{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
 .scale{flex-wrap:wrap}
 }
+@media (prefers-reduced-motion:no-preference){
+  @keyframes arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  @keyframes settle{from{transform:scaleX(.92);opacity:.45}to{transform:scaleX(1);opacity:1}}
+  .intro,.layout>section,.right{animation:arrive .36s ease-out backwards}
+  .right{animation-delay:.09s}
+  #summary h2{animation:arrive .21s ease-out}
+  .bar{transform-origin:left;animation:settle .3s cubic-bezier(.22,.7,.25,1)}
+  .ticket,button{transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s}
+  button:active:not(:disabled){transform:translateY(1px)}
+  .ticket.selected span{animation:arrive .22s ease-out}
+}

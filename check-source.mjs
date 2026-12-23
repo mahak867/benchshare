@@ -1,0 +1,10 @@
+import { readFileSync,writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
+const layout = read('src/layouts/DeskLayout.astro');
+const page = read('src/pages/index.astro');
+assert.match(page,/<DeskLayout>\s*<WindowPanel \/>\s*<Standby \/>\s*<\/DeskLayout>/);
+const html = layout.replaceAll(' is:inline','').replace('<slot />',read('src/components/Window.astro')+read('src/components/Standby.astro'));
+if(process.argv.includes('--sync')) writeFileSync('public/index.html',html);
+assert.equal(html,read('public/index.html'),'Standalone markup is stale. Run node check-source.mjs --sync');
+console.log('Standalone markup matches Astro source components.');

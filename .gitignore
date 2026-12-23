@@ -3,6 +3,8 @@
 node_modules/
 .agents/
 .vercel/
+.astro/
+dist/
 browser-check/
 *.pem
 *.key

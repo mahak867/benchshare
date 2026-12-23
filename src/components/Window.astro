@@ -1,0 +1,11 @@
+<section><h2>Booking window</h2>
+<label>Station<select id="station"><option>Vinyl cutter</option><option>Embroidery machine</option><option>Other station</option></select></label>
+<label>Staff assessment<select id="release"><option value="pending">Awaiting confirmation</option><option value="absent" selected>Confirmed no-show</option><option value="cancel">Confirmed early release</option></select></label>
+<div class="fields">
+<label>Booking start<input id="start" type="time" value="14:00"></label>
+<label>Grace (min)<input id="grace" type="number" min="0" max="120" value="15"></label>
+<label>Review time<input id="now" type="time" value="14:15"></label>
+<label>Hard stop<input id="end" type="time" value="15:00"></label>
+<label>Setup (min)<input id="setup" type="number" min="0" max="120" value="5"></label>
+<label>Cleanup (min)<input id="clean" type="number" min="0" max="120" value="5"></label></div>
+<div class="quick"><button id="early">Review 1 min earlier</button><button id="extend">Hard stop +5 min</button></div><p class="hint">All times are local, on one day. Set the hard stop to the earliest of the next booking, closure or maintenance. Use your own site policy.</p></section>
