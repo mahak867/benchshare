@@ -20,6 +20,15 @@ function plan({start,now,end,grace,setup,clean,release},queue) {
     return {...job,reason};
   });
   const pick=hold?null:rows.find(j=>j.reason==='Fits');
-  return {left,available,hold,rows,pick,finish:pick?clock(b+setup+pick.run+clean):null};
+  const latestSetup=pick?clock(c-clean-pick.run-setup):null;
+  return {left,available,hold,rows,pick,latestSetup,finish:pick?clock(b+setup+pick.run+clean):null};
 }
-if(typeof module!=='undefined') module.exports={plan,minute,clock};
+// A hypothetical delay changes only review time. Reapply every release and fit rule.
+function delayPreview(fields,queue,minutes) {
+  const current=plan(fields,queue);
+  if(!current.pick || !Number.isInteger(minutes) || minutes<0 || minutes>=current.left)return null;
+  const now=clock(minute(fields.now)+minutes);
+  const later=plan({...fields,now},queue);
+  return {now,ticket:later.pick?.id??null,finish:later.finish};
+}
+if(typeof module!=='undefined') module.exports={plan,minute,clock,delayPreview};

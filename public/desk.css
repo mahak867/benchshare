@@ -137,3 +137,11 @@ button:active:not(:disabled){transform:scale(.98)}
 .receipt-preview{margin-top:8px}
 .receipt-preview summary{font-weight:500;text-decoration:underline;text-underline-offset:4px}
 .receipt-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem;overflow:auto;background:var(--paper);color:var(--ink);padding:14px;font:14px/1.5 Consolas,monospace}
+
+#delay-tool{margin-top:16px;border-top:1px dashed #93aa95;padding-top:12px}
+.delay-line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.delay-line label{margin:0}
+#delay-count{font:600 15px Consolas,monospace;color:var(--lime);white-space:nowrap}
+#delay{flex:1;min-width:0;padding:0;margin:0;accent-color:var(--lime);background:transparent;cursor:pointer}
+#boundary{min-width:110px;margin:4px 0}
+#delay-result{color:#e5efd9;font-size:14px;min-height:1.5em}

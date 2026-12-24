@@ -2,11 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>BenchShare · Standby desk</title>
-<link is:inline rel="stylesheet" href="desk.css?v=3"><script is:inline defer src="match.js"></script><script is:inline defer src="desk.js?v=3"></script></head>
+<link is:inline rel="stylesheet" href="desk.css?v=4"><script is:inline defer src="match.js?v=4"></script><script is:inline defer src="desk.js?v=4"></script></head>
 <body><a class="skip-link" href="#desk-main">Skip to standby desk</a><header><strong><i aria-hidden="true"></i>BenchShare</strong><div class="pair"><span class="mode">Local simulation</span><button id="reset">Reset demo</button></div></header>
 <main id="desk-main"><div class="intro"><h1>Standby desk</h1><details id="examples"><summary>Load an example</summary>
 <p>Replaces edits with fictional tickets. Keeps pinned decisions.</p><div class="scenario-actions"><button id="example-fit">First fit</button><button id="example-grace">Grace period</button><button id="example-tight">No workable gap</button></div></details></div>
 <section class="result"><div id="summary" aria-live="polite"></div>
+<div id="delay-tool" hidden>
+<div class="delay-line"><label for="delay">What if setup is delayed?</label><span id="delay-count"></span></div>
+<div class="delay-line"><input type="range" id="delay" min="0" step="1" aria-describedby="delay-result"/><button id="boundary" type="button">Test cutoff</button></div>
+<p id="delay-result" role="status"></p>
+</div>
 <div class="quick"><button id="early">Review 1 min earlier</button><button id="extend">Hard stop +5 min</button><a href="#window">Edit booking</a></div><div class="decision-actions"><button id="capture">Pin comparison</button><button id="receipt">Download decision</button></div><span id="pin-status" role="status"></span><details class="receipt-preview"><summary>View receipt text</summary><pre id="receipt-text"></pre></details></section>
 <p class="notice">Planning only. Confirm with staff before offering a slot. No booking is made.</p>
 <div class="layout"><slot /></div>

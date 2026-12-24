@@ -1,4 +1,4 @@
-import {readFileSync,copyFileSync} from 'node:fs';
+import {readFileSync,copyFileSync,readdirSync,lstatSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const read = name => readFileSync(name,'utf8');
 const built = read('dist/index.html');
@@ -6,9 +6,15 @@ const fallback = read('public/index.html');
 const ids = html => [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.deepEqual(ids(built), ids(fallback));
 for (const name of ['desk.css','match.js','desk.js']) {
-  const url=name==='match.js'?name:name+'?v=3';
+  const url=name+'?v=4';
   assert.ok(built.includes('"'+url+'"') && fallback.includes('"'+url+'"'));
   copyFileSync('public/'+name,'dist/'+name);
 }
 assert.ok(built.indexOf('match.js')<built.indexOf('desk.js'));
 console.log('Verified desk IDs and script order. Shared assets copied.');
+
+const expected=['desk.css','desk.js','index.html','match.js'];
+assert.deepEqual(readdirSync('dist').sort(),expected,'Only the four approved static files may ship');
+for(const file of expected)assert.ok(lstatSync('dist/'+file).isFile());
+assert.ok(built.includes("connect-src 'none'"));
+console.log('Verified standalone offline release contents.');

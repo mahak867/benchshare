@@ -20,7 +20,7 @@ For a separately authorized Vercel preview, use this directory as the project ro
 
 ## Astro static build
 
-The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 12 behavior tests. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
+The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 20 behavior tests. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
 
 
 ## Product-quality comparison workflow (24 Dec)
@@ -32,4 +32,8 @@ Inspired by general product patterns in [Cal.com scheduling](https://site.cal.co
 - Pin up to three valid decisions in the current session. Compare the recommendation, review time, hard stop and rationale. Invalid inputs cannot be pinned. Download decision includes current inputs, queue reasons and pinned comparisons. Reset clears the pins; no storage or network integration.
 - Custom workshop-focused styling, focus-visible controls, adaptive layout and reduced-motion CSS. The logic remains the same deterministic oldest-ready-fit rule.
 
-Verification: 14/14 automated tests passed, including two new scenario/comparison and readiness-count regressions. Astro 7.5.3 static build passed; markup parity, generated element IDs and script order verified. Real browser mobile, download and screen-reader testing remain separate acceptance gates. No cloud deployment or real booking performed.
+## What if setup is delayed?
+
+The desk calculates the last possible setup start for the selected job. Use the slider or Test +11 min to preview the first minute that T3 no longer fits. Move the slider one minute back to test its exact 14:25 cutoff. After Hard stop +5 min, Test +1 min shows T3 while the current recommendation stays T1. These are fictional changes. The preview cannot edit tickets, authorize release, alter the booking or replace the receipt. Editing inputs resets the preview. A hold hides it.
+
+20 local tests passed including cutoff, hold, invalid input, and receipt isolation. Astro source parity, build output allowlist, 320px browser view and slider keyboard checks passed. No live pilot, public deployment or provider billing verified.

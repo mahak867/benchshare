@@ -102,3 +102,19 @@ test('download includes the current decision and preserves queue reasons for pin
  d.reset.onclick();
  assert.equal(await download(),firstFit);
 });
+
+test('testing the next cutoff never edits the booking, recommendation or receipt',()=>{
+ const d=simulate(),receipt=d['receipt-text'].textContent;
+ assert.match(receipt,/Start setup by 14:25/);
+ d.boundary.onclick();
+ assert.match(d['delay-result'].textContent,/14:26.*No ready ticket/);
+ assert.equal(d.now.value,'14:15');
+ assert.equal(d['receipt-text'].textContent,receipt);
+ d.extend.onclick();d.boundary.onclick();
+ assert.match(d['delay-result'].textContent,/14:16.*T3 fits/);
+ assert.match(d.summary.innerHTML,/Offer ticket T1/);
+ d.early.onclick();
+ assert.equal(d['delay-tool'].hidden,true);
+ assert.equal(d['delay-result'].textContent,'');
+ d.reset.onclick();assert.equal(Number(d.delay.value),0);
+});

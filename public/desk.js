@@ -32,12 +32,35 @@ function draw(){
   by('add').disabled=queue.length>=50;
   update();
 }
+function configureDelay(fields, result) {
+  const slider=by('delay'), jump=by('boundary');
+  by('delay-tool').hidden=!result.pick || result.left<2;
+  slider.oninput=jump.onclick=null;
+  by('delay-result').textContent='';
+  if(by('delay-tool').hidden)return;
+  slider.max=result.left-1;
+  slider.value=0;
+  const change=result.available-result.pick.run+1;
+  function show(){
+    const delay=Number(slider.value);
+    const preview=delayPreview(fields,queue,delay);
+    if(!preview)return;
+    by('delay-count').textContent='+'+delay+' min';
+    const outcome=preview.ticket===null?'No ready ticket fits.':'T'+preview.ticket+' fits. Cleanup ends at '+preview.finish+'.';
+    const message='Preview at '+preview.now+' — '+outcome+' Booking unchanged.';
+    if(by('delay-result').textContent!==message)by('delay-result').textContent=message;
+    jump.textContent=delay?'Clear delay':'Test +'+change+' min';
+  }
+  slider.oninput=show;
+  jump.onclick=()=>{slider.value=Number(slider.value)?0:change;show()};
+  show();
+}
 function update(){
   const fields={};
   for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))fields[el.id]=el.type==='number'?el.valueAsNumber:el.value;
   const r=plan(fields,queue), pick=r.pick;
   let title=r.error?'Review inputs':r.hold?'Slot on hold':pick?'Offer ticket T'+pick.id:'No ready job fits';
-  const detail=r.error||r.hold||(pick?'Finish by '+r.finish+' including cleanup. '+(r.available-pick.run)+' min spare. Confirm in your booking system.':'Keep the line in order. Recheck the hard stop and readiness.');
+  const detail=r.error||r.hold||(pick?'Finish by '+r.finish+' including cleanup. '+(r.available-pick.run)+' min spare. Start setup by '+r.latestSetup+'.':'Keep the line in order. Recheck the hard stop and readiness.');
   const state=r.error?'error':r.hold?'hold':pick?'ready':'empty';
   let summary='<div class="decision-heading" data-state="'+state+'"><div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><div class="decision-state">'+(r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate')+'</div><h2>'+title+'</h2><p>'+detail+'</p></div>';
   if(pick){
@@ -46,6 +69,7 @@ function update(){
     if(prior.length>2)skipped.push('+'+(prior.length-2)+' earlier tickets');
     summary+='<p class="reason">'+(prior.length?'Still in line — '+skipped.join(' / '):'First in line and ready.')+'</p>';
   }
+  configureDelay(fields,r);
   by('early').disabled=!(minute(fields.now)>minute(fields.start));
   by('extend').disabled=!(minute(fields.end)<=1434);
   if(!r.error){
