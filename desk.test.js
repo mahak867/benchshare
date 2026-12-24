@@ -30,3 +30,18 @@ test('station review, cap and invalid time',()=>{
  assert.equal(d.add.disabled,true);d.reset.onclick();assert.equal(d.count.textContent,'3 / 50');
  d.now.value='';d.now.oninput();assert.equal(d.receipt.disabled,true);assert.equal(d.early.disabled,true);
 });
+test('scenario presets and independent pinned comparisons',()=>{
+ const d=simulate();assert.match(d.queueStats.innerHTML,/Ready and fit by time/);
+ d.capture.onclick();assert.match(d.pins.innerHTML,/Offer ticket T3/);
+ d['example-grace'].onclick();assert.match(d.summary.innerHTML,/Release blocked/);assert.match(d.pins.innerHTML,/Offer ticket T3/);
+ d.capture.onclick();assert.match(d.pins.innerHTML,/Slot on hold/);
+ d['example-tight'].onclick();assert.match(d.summary.innerHTML,/No ready job fits/);assert.match(d.summary.innerHTML,/exceed this gap by 3 min/);
+ d.capture.onclick();assert.match(d.pins.innerHTML,/No ready job fits/);assert.equal(d.capture.disabled,true);
+ d.clearPins.onclick();assert.match(d.pins.innerHTML,/No comparison pinned/);assert.equal(d.capture.disabled,false);
+ d['example-fit'].onclick();assert.match(d.summary.innerHTML,/Offer ticket T3/);d.capture.onclick();d.reset.onclick();assert.match(d.pins.innerHTML,/No comparison pinned/);
+});
+test('invalid decision is not pinnable and fitting count is based on readiness',()=>{
+ const d=simulate();assert.match(d.queueStats.innerHTML,/<strong>1<\/strong><span>Ready and fit by time/);
+ d.extend.onclick();assert.match(d.queueStats.innerHTML,/<strong>2<\/strong><span>Ready and fit by time/);
+ d.now.value='';d.now.oninput();assert.equal(d.capture.disabled,true);d.capture.onclick();assert.match(d.pins.innerHTML,/No comparison pinned/);
+});

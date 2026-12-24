@@ -44,3 +44,11 @@ aws amplifygen3 deploy --prebuilt public
 
 Ran node --check public/desk.js and node --test match.test.js desk.test.js with Node 24.13.0. All 12 tests passed. The two simulated-document tests exercised the five-minute extension, earlier review, grace hold, in-place reset, station change, readiness clearing, ticket limit and disabled receipt on invalid time. These checks do not render pixels or verify file downloads. Browser preview verified initial T3, hard stop +5 minutes selecting T1, earlier review triggering hold, and reset restoring T3. Screenshot reviewed. Mobile, accessibility, receipt download and public deployment remain unverified. Complete the remaining checks in step 1. The optional Vercel static configuration is separate from the Amplify deployment commands. Neither service was deployed during this check.
 The later Astro 7.5.3 upgrade passed npm test and npm run build on Node 24.13.0. Source parity, all 12 tests, generated IDs and script order passed. Vercel now builds dist. Use --prebuilt dist for an authorized Amplify release of this version after checking it in a browser. The earlier public directory remains the standalone fallback.
+
+### 24 Dec product-quality upgrade
+- [x] Three fictional scenario presets, preserve pinned session comparisons across preset changes.
+- [x] Fit/ready count is based on current specimen queue; hold explicitly indicated.
+- [x] Pin up to three valid decisions; invalid input blocks pinning; reset/clear clears session pins.
+- [x] Automated scenario and comparison regressions (14 total), Astro build and source parity verified.
+- [ ] Browser mobile, screen-reader and file download checks; performance metrics require a real browser run.
+- [ ] Pilot and official Amplify deployment remain pending.

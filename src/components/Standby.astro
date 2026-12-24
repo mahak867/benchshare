@@ -1,5 +1,6 @@
 <div class="right"><section class="result"><div id="summary" aria-live="polite"></div>
-<button id="receipt">Save decision (.txt)</button></section>
-<section><div class="pair"><h2>Standby line <small id="count"></small></h2><button id="add">+ Add ticket</button></div>
+<div class="decision-actions"><button id="capture">Pin comparison</button><button id="receipt">Download decision</button></div></section>
+<section><div class="pair"><div class="panel-heading"><h2>Standby line <small id="count"></small></h2></div><button id="add">+ Add ticket</button></div>
 <p class="hint">Oldest ready job that fits goes first. Check Ready only after verifying presence, training, file, materials and local limits for this station.</p>
-<div id="queue"></div></section></div>
+<div id="queueStats" class="queue-stats" aria-live="polite"></div><div id="queue"></div></section>
+<section class="comparison"><div class="pair"><div class="panel-heading"><h2>Pinned comparisons</h2></div><button id="clearPins">Clear</button></div><p class="hint">Compare up to three local decisions without booking a time. Pins are cleared on reset or reload.</p><div id="pins" aria-live="polite"></div></section></div>

@@ -22,3 +22,14 @@ For a separately authorized Vercel preview, use this directory as the project ro
 
 The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 12 behavior tests. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
 
+
+## Product-quality comparison workflow (24 Dec)
+
+Inspired by general product patterns in [Cal.com scheduling](https://site.cal.com/scheduling) (availability constraints), [Skedda features](https://www.skedda.com/features) (resource-specific rules) and [Linear priority](https://linear.app/docs/project-priority) (clear queue ordering). BenchShare uses its own purpose-specific layout, wording, colors and assets; it does not reproduce any provider UI.
+
+- Use First fit, Grace period, and No workable gap to load clearly fictional examples. These replace current edits, not previously pinned comparisons.
+- The queue shows actual specimen ticket counts (waiting, needs staff check, time fits). A fit count under a hold is only a time calculation; it never means staff authorized an offer.
+- Pin up to three valid decisions in the current session. Compare the recommendation, review time, hard stop and rationale. Invalid inputs cannot be pinned. Download decision includes current inputs, queue reasons and pinned comparisons. Reset clears the pins; no storage or network integration.
+- Custom workshop-focused styling, focus-visible controls, adaptive layout and reduced-motion CSS. The logic remains the same deterministic oldest-ready-fit rule.
+
+Verification: 14/14 automated tests passed, including two new scenario/comparison and readiness-count regressions. Astro 7.5.3 static build passed; markup parity, generated element IDs and script order verified. Real browser mobile, download and screen-reader testing remain separate acceptance gates. No cloud deployment or real booking performed.

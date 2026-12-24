@@ -1,7 +1,13 @@
 'use strict';
 const by=id=>document.getElementById(id);
 const seed=()=>[{id:1,run:40,ready:true},{id:2,run:15,ready:false},{id:3,run:25,ready:true}];
-let queue=seed(),next=4,snapshot='';
+let queue=seed(),next=4,snapshot='',decision=null,pins=[];
+const formatPin=p=>`${p.station} · ${p.now}–${p.end}\n${p.title}\n${p.detail}`;
+function drawPins(){
+  by('pins').innerHTML=pins.length?pins.map((p,i)=>'<article class="pin"><span class="pin-number">'+String(i+1).padStart(2,'0')+'</span><div><b>'+p.title+'</b><p>'+p.station+' · '+p.now+'–'+p.end+'</p><p>'+p.detail+'</p></div></article>').join(''):'<p class="empty"><span>No comparison pinned.</span> Pin a decision, then change the booking window to see the difference.</p>';
+  by('clearPins').disabled=!pins.length;
+  by('capture').disabled=!decision||pins.length>=3;
+}
 function draw(){
   by('queue').replaceChildren();
   for(const job of queue){
@@ -25,7 +31,7 @@ function update(){
   const r=plan(fields,queue), pick=r.pick;
   let title=r.error?'Review inputs':r.hold?'Slot on hold':pick?'Offer ticket T'+pick.id:'No ready job fits';
   const detail=r.error||r.hold||(pick?'Finish by '+r.finish+' including cleanup. '+(r.available-pick.run)+' min spare. Confirm in your booking system.':'Keep the line in order. Recheck the hard stop and readiness.');
-  by('summary').innerHTML='<div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><h2>'+title+'</h2><p>'+detail+'</p>';
+  by('summary').innerHTML='<div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><div class="decision-state">'+(r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate')+'</div><h2>'+title+'</h2><p>'+detail+'</p>';
   by('early').disabled=!(minute(fields.now)>minute(fields.start));
   by('extend').disabled=!(minute(fields.end)<=1434);
   if(!r.error){
@@ -33,30 +39,44 @@ function update(){
     if(r.available<0&&!r.hold)by('summary').innerHTML+='<p>Setup and cleanup exceed this gap by '+(-r.available)+' min.</p>';
     if(r.available>=0&&!r.hold)by('summary').innerHTML+='<div class="scale"><span>'+fields.now+'</span><span>'+r.available+' min run capacity</span><span>'+fields.end+'</span></div><div class="bar" aria-hidden="true">'+parts.map(([,n])=>'<div style="flex:'+n+'"></div>').join('')+'</div><p class="legend">'+parts.map(([t,n])=>'<span>'+t+' '+n+'m</span>').join('')+'</p>';
   }
+  const fits=r.rows?.filter(j=>j.reason==='Fits').length||0;
+  const pending=queue.filter(j=>!j.ready).length;
+  by('queueStats').innerHTML='<div><strong>'+queue.length+'</strong><span>Waiting</span></div><div><strong>'+pending+'</strong><span>Need staff checks</span></div><div><strong>'+(r.error?'—':fits)+'</strong><span>Ready and fit by time'+(r.hold?' (on hold)':'')+'</span></div>';
   const notes=queue.map((j,i)=>{
     const status=by('why'+j.id);
-    status.textContent=r.error?'Check inputs':r.hold?'On hold':pick?.id===j.id?'First fit':r.rows[i].reason;
+    status.textContent=r.error?'Check inputs':r.hold?'On hold':pick?.id===j.id?'First fit':r.rows[i].reason==='Fits'?'Fits · position '+(i+1):r.rows[i].reason;
     status.parentElement.classList.toggle('selected',pick?.id===j.id);
     return 'T'+j.id+' / '+(j.run||'?')+' min / '+status.textContent;
   });
   by('receipt').disabled=!!r.error;
   snapshot=['BenchShare | Planning only. Verify with staff. No booking made.',...Object.entries(fields).map(([k,v])=>k+' = '+v),title,detail,...notes].join('\n');
+  decision=r.error?null:{station:fields.station,now:fields.now,end:fields.end,title,detail};
+  by('capture').disabled=!decision||pins.length>=3;
 }
 by('receipt').onclick=()=>{
   const a=document.createElement('a');
   a.download='benchshare-decision.txt';
-  a.href=URL.createObjectURL(new Blob([snapshot],{type:'text/plain'}));
+  const comparisons=pins.length?'\n\nPinned comparisons (session only):\n'+pins.map(formatPin).join('\n\n'):'';
+  a.href=URL.createObjectURL(new Blob([snapshot+comparisons],{type:'text/plain'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 by('add').onclick=()=>{queue.push({id:next++,run:15,ready:false});draw();by('queue').lastChild.querySelector('input').focus()};
 by('early').onclick=()=>{by('now').value=clock(minute(by('now').value)-1);update()};
 by('extend').onclick=()=>{by('end').value=clock(minute(by('end').value)+5);update()};
-by('reset').onclick=()=>{
+function loadExample(kind){
   for(const el of document.querySelectorAll('.fields input'))el.value=el.defaultValue;
   by('station').selectedIndex=0;by('release').selectedIndex=1;
+  if(kind==='grace')by('now').value='14:14';
+  if(kind==='tight')by('end').value='14:22';
   queue=seed();next=4;draw();
-};
+}
+by('example-fit').onclick=()=>loadExample('fit');
+by('example-grace').onclick=()=>loadExample('grace');
+by('example-tight').onclick=()=>loadExample('tight');
+by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins()}};
+by('clearPins').onclick=()=>{pins=[];drawPins()};
+by('reset').onclick=()=>{pins=[];loadExample('fit');drawPins()};
 for(const el of document.querySelectorAll('main>div.layout>section input,select'))el.oninput=()=>{
   if(el.id==='station'){queue.forEach(j=>j.ready=false);by('release').value='pending';draw()}else update()
 };
-draw();
+draw();drawPins();
