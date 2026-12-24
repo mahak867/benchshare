@@ -3,6 +3,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 function simulate(){
  const html=fs.readFileSync('public/index.html','utf8'),els={};
  for(const [,id] of html.matchAll(/id="([^"]+)"/g))els[id]={};
+ for(const id of ['summary','queueStats']){
+ let value='';els[id].writes=0;
+ Object.defineProperty(els[id],'innerHTML',{get(){return value},set(v){value=v;this.writes++}});
+ }
  const inputs=[...html.matchAll(/<input id="(\w+)" type="(\w+)"[^>]* value="([^"]+)"/g)].map(([,id,type,value])=>els[id]={id,type,value,defaultValue:value,get valueAsNumber(){return Number(this.value)}});
  for(const id of ['station','release']){
  const options=[...html.split('id="'+id+'">')[1].split('</select>')[0].matchAll(/<option(?: value="([^"]+)")?[^>]*>([^<]+)/g)].map(m=>m[1]||m[2]);
@@ -44,4 +48,16 @@ test('invalid decision is not pinnable and fitting count is based on readiness',
  const d=simulate();assert.match(d.queueStats.innerHTML,/<strong>1<\/strong><span>Ready and fit by time/);
  d.extend.onclick();assert.match(d.queueStats.innerHTML,/<strong>2<\/strong><span>Ready and fit by time/);
  d.now.value='';d.now.oninput();assert.equal(d.capture.disabled,true);d.capture.onclick();assert.match(d.pins.innerHTML,/No comparison pinned/);
+});
+test('decision timeline exposes capacity and does not repeat unchanged live announcements',()=>{
+ const d=simulate();
+ assert.match(d.summary.innerHTML,/data-state="ready"/);
+ assert.match(d.summary.innerHTML,/35 of 45 min planned/);
+ assert.match(d.summary.innerHTML,/10 min buffer/);
+ const summaryWrites=d.summary.writes,statsWrites=d.queueStats.writes;
+ d.now.oninput();assert.equal(d.summary.writes,summaryWrites);assert.equal(d.queueStats.writes,statsWrites);
+ d['example-grace'].onclick();assert.match(d.summary.innerHTML,/data-state="hold"/);
+ assert.doesNotMatch(d.summary.innerHTML,/min planned/);
+ d['example-tight'].onclick();assert.match(d.summary.innerHTML,/data-state="empty"/);
+ d.now.value='';d.now.oninput();assert.match(d.summary.innerHTML,/data-state="error"/);
 });

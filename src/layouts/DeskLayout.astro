@@ -3,8 +3,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>BenchShare · Standby desk</title>
 <link is:inline rel="stylesheet" href="desk.css"><script is:inline defer src="match.js"></script><script is:inline defer src="desk.js"></script></head>
-<body><header><strong><i aria-hidden="true"></i>BenchShare</strong><div class="pair"><span class="mode">Local simulation</span><button id="reset">Reset demo</button></div></header>
-<main><div class="intro"><div><p class="eyebrow">MAKERSPACE OPERATIONS</p><h1>Standby desk</h1></div><p>Plan a gap between bookings. This local example never updates reservations or approves machine use.</p></div>
+<body><a class="skip-link" href="#desk-main">Skip to standby desk</a><header><strong><i aria-hidden="true"></i>BenchShare</strong><div class="pair"><span class="mode">Local simulation</span><button id="reset">Reset demo</button></div></header>
+<main id="desk-main"><div class="intro"><h1>Standby desk</h1><p>Plan a gap between bookings. This local example never updates reservations or approves machine use.</p></div>
 <nav class="scenario-bar" aria-label="Example scenarios"><div><h2>Explore an example</h2><p>Loads a fresh fictional queue and policy; replaces current edits.</p></div><div class="scenario-actions"><button id="example-fit">First fit</button><button id="example-grace">Grace period</button><button id="example-tight">No workable gap</button></div></nav><div class="layout">
 <slot /></div>
 <footer>Fictional tickets · Local time snapshot · Reloading clears edits</footer>

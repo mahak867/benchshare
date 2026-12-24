@@ -2,6 +2,7 @@
 const by=id=>document.getElementById(id);
 const seed=()=>[{id:1,run:40,ready:true},{id:2,run:15,ready:false},{id:3,run:25,ready:true}];
 let queue=seed(),next=4,snapshot='',decision=null,pins=[];
+let renderedSummary='',renderedStats='';
 const formatPin=p=>`${p.station} · ${p.now}–${p.end}\n${p.title}\n${p.detail}`;
 function drawPins(){
   by('pins').innerHTML=pins.length?pins.map((p,i)=>'<article class="pin"><span class="pin-number">'+String(i+1).padStart(2,'0')+'</span><div><b>'+p.title+'</b><p>'+p.station+' · '+p.now+'–'+p.end+'</p><p>'+p.detail+'</p></div></article>').join(''):'<p class="empty"><span>No comparison pinned.</span> Pin a decision, then change the booking window to see the difference.</p>';
@@ -31,17 +32,24 @@ function update(){
   const r=plan(fields,queue), pick=r.pick;
   let title=r.error?'Review inputs':r.hold?'Slot on hold':pick?'Offer ticket T'+pick.id:'No ready job fits';
   const detail=r.error||r.hold||(pick?'Finish by '+r.finish+' including cleanup. '+(r.available-pick.run)+' min spare. Confirm in your booking system.':'Keep the line in order. Recheck the hard stop and readiness.');
-  by('summary').innerHTML='<div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><div class="decision-state">'+(r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate')+'</div><h2>'+title+'</h2><p>'+detail+'</p>';
+  const state=r.error?'error':r.hold?'hold':pick?'ready':'empty';
+  let summary='<div class="decision-heading" data-state="'+state+'"><div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><div class="decision-state">'+(r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate')+'</div><h2>'+title+'</h2><p>'+detail+'</p></div>';
   by('early').disabled=!(minute(fields.now)>minute(fields.start));
   by('extend').disabled=!(minute(fields.end)<=1434);
   if(!r.error){
     const parts=[['Setup',fields.setup],['Run',pick?.run||0],['Cleanup',fields.clean],['Spare',Math.max(0,r.available-(pick?.run||0))]];
-    if(r.available<0&&!r.hold)by('summary').innerHTML+='<p>Setup and cleanup exceed this gap by '+(-r.available)+' min.</p>';
-    if(r.available>=0&&!r.hold)by('summary').innerHTML+='<div class="scale"><span>'+fields.now+'</span><span>'+r.available+' min run capacity</span><span>'+fields.end+'</span></div><div class="bar" aria-hidden="true">'+parts.map(([,n])=>'<div style="flex:'+n+'"></div>').join('')+'</div><p class="legend">'+parts.map(([t,n])=>'<span>'+t+' '+n+'m</span>').join('')+'</p>';
+    if(r.available<0&&!r.hold)summary+='<p class="capacity-note">Setup and cleanup exceed this gap by '+(-r.available)+' min.</p>';
+    if(r.available>=0&&!r.hold){
+      const used=fields.setup+fields.clean+(pick?.run||0);
+      summary+='<div class="timeline"><div class="scale"><time>'+fields.now+'</time><span>'+r.available+' min run capacity</span><time>'+fields.end+'</time></div><div class="bar" aria-hidden="true">'+parts.map(([label,n])=>'<div title="'+label+': '+n+' min" style="flex:'+n+'"></div>').join('')+'</div><p class="legend">'+parts.map(([t,n])=>'<span>'+t+' '+n+'m</span>').join('')+'</p><p class="capacity-note">'+(pick?used+' of '+r.left+' min planned · '+(r.left-used)+' min buffer':r.available+' min available for a ready job after setup and cleanup')+'</p></div>';
+    }
   }
+  // Avoid repeating live-region announcements and visual reveals on edits that do not change the decision.
+  if(summary!==renderedSummary){by('summary').innerHTML=summary;renderedSummary=summary;}
   const fits=r.rows?.filter(j=>j.reason==='Fits').length||0;
   const pending=queue.filter(j=>!j.ready).length;
-  by('queueStats').innerHTML='<div><strong>'+queue.length+'</strong><span>Waiting</span></div><div><strong>'+pending+'</strong><span>Need staff checks</span></div><div><strong>'+(r.error?'—':fits)+'</strong><span>Ready and fit by time'+(r.hold?' (on hold)':'')+'</span></div>';
+  const stats='<div><strong>'+queue.length+'</strong><span>Waiting</span></div><div><strong>'+pending+'</strong><span>Need staff checks</span></div><div><strong>'+(r.error?'-':fits)+'</strong><span>Ready and fit by time'+(r.hold?' (on hold)':'')+'</span></div>';
+  if(stats!==renderedStats){by('queueStats').innerHTML=stats;renderedStats=stats;}
   const notes=queue.map((j,i)=>{
     const status=by('why'+j.id);
     status.textContent=r.error?'Check inputs':r.hold?'On hold':pick?.id===j.id?'First fit':r.rows[i].reason==='Fits'?'Fits · position '+(i+1):r.rows[i].reason;
