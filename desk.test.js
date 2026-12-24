@@ -13,9 +13,17 @@ function simulate(){
  els[id]={id,value:options[id==='station'?0:1],set selectedIndex(i){this.value=options[i]}};
  }
  Object.assign(els.queue,{replaceChildren(){},append(row){this.lastChild=row}});
- const document={getElementById:id=>els[id],querySelectorAll:q=>q.startsWith('.fields')?inputs:inputs.concat(els.station,els.release),createElement:()=>({
+ els.downloads=[];
+ const objectUrls=new Map();
+ const URL={
+ createObjectURL(blob){const url='blob:decision-'+els.downloads.length;objectUrls.set(url,blob);return url},
+ revokeObjectURL(url){objectUrls.delete(url)}
+ };
+ const document={getElementById:id=>els[id],querySelectorAll:q=>q.startsWith('.fields')?inputs:inputs.concat(els.station,els.release),createElement:tag=>tag==='a'?{
+ click(){els.downloads.push({filename:this.download,blob:objectUrls.get(this.href)})}
+ }:({
  set innerHTML(v){els[v.match(/id="(why\d+)"/)[1]]={parentElement:this}},classList:{toggle(){}},querySelectorAll:()=>[{},{}],querySelector:()=>({focus(){}})})};
- const context=vm.createContext({document});
+ const context=vm.createContext({document,Blob,URL,setTimeout:callback=>callback()});
  for(const name of ['match','desk'])vm.runInContext(fs.readFileSync('public/'+name+'.js','utf8'),context);
  return els;
 }
@@ -60,4 +68,37 @@ test('decision timeline exposes capacity and does not repeat unchanged live anno
  assert.doesNotMatch(d.summary.innerHTML,/min planned/);
  d['example-tight'].onclick();assert.match(d.summary.innerHTML,/data-state="empty"/);
  d.now.value='';d.now.oninput();assert.match(d.summary.innerHTML,/data-state="error"/);
+});
+test('download includes the current decision and preserves queue reasons for pinned comparisons',async()=>{
+ const d=simulate();
+ const divider='Pinned comparisons (session only):';
+ async function download(){
+  d.receipt.onclick();
+  const {filename,blob}=d.downloads.at(-1);
+  assert.equal(filename,'benchshare-decision.txt');
+  assert.equal(blob.type,'text/plain');
+  return blob.text();
+ }
+
+ const firstFit=await download();
+ assert.match(firstFit,/^Offer ticket T3$/m);
+ assert.match(firstFit,/^T3 \/ 25 min \/ First fit$/m);
+
+ d.capture.onclick();
+ d.extend.onclick();
+ const [current,comparison]=(await download()).split(divider);
+ assert.match(current,/^Offer ticket T1$/m);
+ assert.match(current,/^T1 \/ 40 min \/ First fit$/m);
+ assert.match(comparison,/^Offer ticket T3$/m);
+ assert.match(comparison,/^T1 \/ 40 min \/ 5 min over$/m);
+
+ d['example-grace'].onclick();
+ d.capture.onclick();
+ d['example-fit'].onclick();
+ const [,comparisons]=(await download()).split(divider);
+ const [,hold]=comparisons.split('Slot on hold');
+ assert.match(hold,/^T3 \/ 25 min \/ On hold$/m);
+
+ d.reset.onclick();
+ assert.equal(await download(),firstFit);
 });

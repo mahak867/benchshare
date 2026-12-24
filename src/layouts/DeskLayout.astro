@@ -2,11 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>BenchShare · Standby desk</title>
-<link is:inline rel="stylesheet" href="desk.css"><script is:inline defer src="match.js"></script><script is:inline defer src="desk.js"></script></head>
+<link is:inline rel="stylesheet" href="desk.css?v=3"><script is:inline defer src="match.js"></script><script is:inline defer src="desk.js?v=3"></script></head>
 <body><a class="skip-link" href="#desk-main">Skip to standby desk</a><header><strong><i aria-hidden="true"></i>BenchShare</strong><div class="pair"><span class="mode">Local simulation</span><button id="reset">Reset demo</button></div></header>
-<main id="desk-main"><div class="intro"><h1>Standby desk</h1><p>Plan a gap between bookings. This local example never updates reservations or approves machine use.</p></div>
-<nav class="scenario-bar" aria-label="Example scenarios"><div><h2>Explore an example</h2><p>Loads a fresh fictional queue and policy; replaces current edits.</p></div><div class="scenario-actions"><button id="example-fit">First fit</button><button id="example-grace">Grace period</button><button id="example-tight">No workable gap</button></div></nav><div class="layout">
-<slot /></div>
-<footer>Fictional tickets · Local time snapshot · Reloading clears edits</footer>
-</main></body></html>
-
+<main id="desk-main"><div class="intro"><h1>Standby desk</h1><details id="examples"><summary>Load an example</summary>
+<p>Replaces edits with fictional tickets. Keeps pinned decisions.</p><div class="scenario-actions"><button id="example-fit">First fit</button><button id="example-grace">Grace period</button><button id="example-tight">No workable gap</button></div></details></div>
+<section class="result"><div id="summary" aria-live="polite"></div>
+<div class="quick"><button id="early">Review 1 min earlier</button><button id="extend">Hard stop +5 min</button><a href="#window">Edit booking</a></div><div class="decision-actions"><button id="capture">Pin comparison</button><button id="receipt">Download decision</button></div><span id="pin-status" role="status"></span><details class="receipt-preview"><summary>View receipt text</summary><pre id="receipt-text"></pre></details></section>
+<p class="notice">Planning only. Confirm with staff before offering a slot. No booking is made.</p>
+<div class="layout"><slot /></div>
+<footer>Fictional tickets · Local time snapshot · Reloading clears edits</footer></main></body></html>

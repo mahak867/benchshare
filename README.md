@@ -12,7 +12,7 @@ This single-device planning tool uses an editable time snapshot. It never checks
 
 ## Verification
 
-Node v24.13.0 passed all 12 tests. Two use a simulated document to check controls and reset. Ten cover scheduling logic, including 4,554 duration and allowance combinations. The UI script passed node --check. Browser preview verified initial T3, hard stop +5 minutes selecting T1, earlier review triggering hold, and reset restoring T3. Screenshot reviewed. Mobile, accessibility, receipt download and public deployment remain unverified. See BUILD-CHECKLIST.md. No real user or impact figures have been collected.
+Run npm test and npm run build. The receipt test exercises the browser controller with a simulated download and checks each pinned queue against later changes. View receipt text shows exactly what Download decision exports. Use Pin comparison before changing the hard stop to keep the old queue reasons. Local browser checks covered T3, the T1 extension, grace hold and reset. Live hosting and real user outcomes remain unverified.
 
 ## Hosting boundary
 
