@@ -2,6 +2,8 @@
 
 **[Live demo on AWS Amplify](https://benchshare.amplify.app/)** - fictional, browser-only planning desk. No login required.
 
+**[Competition demo video (2:11)](https://youtu.be/n6edAx30BSE)** - edited live application captures, disclosed synthetic narration and fictional cases.
+
 Open public/index.html in a modern browser. No installation, login, server, AWS account or internet connection is required. Keep the four public files together. Run `node --test match.test.js desk.test.js` from the project directory with Node 24 to reproduce the logic checks.
 
 ## Try a 45-minute gap
