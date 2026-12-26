@@ -1,5 +1,7 @@
 # BenchShare | Makerspace standby desk
 
+**[Live demo on AWS Amplify](https://benchshare.amplify.app/)** — fictional, browser-only planning desk. No login required.
+
 Open public/index.html in a modern browser. No installation, login, server, AWS account or internet connection is required. Keep the four public files together. Run `node --test match.test.js desk.test.js` from the project directory with Node 24 to reproduce the logic checks.
 
 ## Try a 45-minute gap
@@ -12,11 +14,11 @@ This single-device planning tool uses an editable time snapshot. It never checks
 
 ## Verification
 
-Run npm test and npm run build. The receipt test exercises the browser controller with a simulated download and checks each pinned queue against later changes. View receipt text shows exactly what Download decision exports. Use Pin comparison before changing the hard stop to keep the old queue reasons. Local browser checks covered T3, the T1 extension, grace hold and reset. Live hosting and real user outcomes remain unverified.
+Run npm test and npm run build. The receipt test exercises the browser controller with a simulated download and checks each pinned queue against later changes. View receipt text shows exactly what Download decision exports. Use Pin comparison before changing the hard stop to keep the old queue reasons. Local browser checks covered T3, the T1 extension, grace hold and reset. The live AWS deployment was browser-tested on 26 Dec 2026: initial T3, one-minute overdue cutoff, T1 extension, pinned receipt isolation, grace hold and reset. Human pilot outcomes remain unverified.
 
 ## Hosting boundary
 
-For a separately authorized Vercel preview, use this directory as the project root. vercel.json runs npm run build and serves dist. No environment variables are required. Keep any preview private until competition publication terms are confirmed. The required competition host is AWS Amplify. A Vercel preview cannot satisfy that requirement.
+Production is deployed on AWS Amplify Gen 3 (us-east-1) via a prebuilt ZIP of `dist`, deployment `2djx1jw98g`, on Basic with overages disabled. The demo has no backend, database, authentication, external integration, or environment variables. Production and preview access log delivery are off. A separate Vercel preview is not the competition host.
 
 ## Astro static build
 
@@ -36,7 +38,7 @@ Inspired by general product patterns in [Cal.com scheduling](https://site.cal.co
 
 The desk calculates the last possible setup start for the selected job. Use the slider or Test +11 min to preview the first minute that T3 no longer fits. Move the slider one minute back to test its exact 14:25 cutoff. After Hard stop +5 min, Test +1 min shows T3 while the current recommendation stays T1. These are fictional changes. The preview cannot edit tickets, authorize release, alter the booking or replace the receipt. Editing inputs resets the preview. A hold hides it.
 
-22 local tests passed including cutoff, hold, invalid input, and receipt isolation. Astro source parity, build output allowlist, 320px browser view and slider keyboard checks passed. No live pilot, public deployment or provider billing verified.
+22 local tests passed including cutoff, hold, invalid input, and receipt isolation. Astro source parity, build output allowlist, 320px browser view and slider keyboard checks passed. Public deployment and the Basic plan configuration are verified; no human pilot or final billing statement has been verified.
 
 
 ## Pilot and license
