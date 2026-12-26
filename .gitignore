@@ -8,3 +8,5 @@ dist/
 browser-check/
 *.pem
 *.key
+pilot-results-*.csv
+!pilot-results-template.csv

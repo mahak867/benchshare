@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node build-astro.mjs",
-    "test": "node check-source.mjs && node --test match.test.js desk.test.js"
+    "test": "node check-source.mjs && node --test match.test.js desk.test.js pilot.test.js"
   },
   "devDependencies": {
     "astro": "7.5.3"

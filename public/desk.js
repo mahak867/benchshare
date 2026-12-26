@@ -41,18 +41,21 @@ function configureDelay(fields, result) {
   slider.max=result.left-1;
   slider.value=0;
   const change=result.available-result.pick.run+1;
+  const target=Math.min(change,result.left-1);
+  const canTestExpiry=change<result.left;
   function show(){
     const delay=Number(slider.value);
     const preview=delayPreview(fields,queue,delay);
     if(!preview)return;
     by('delay-count').textContent='+'+delay+' min';
     const outcome=preview.ticket===null?'No ready ticket fits.':'T'+preview.ticket+' fits. Cleanup ends at '+preview.finish+'.';
-    const message='Preview at '+preview.now+' — '+outcome+' Booking unchanged.';
+    const atLastValid=!canTestExpiry&&delay===target;
+    const message='Preview at '+preview.now+' - '+outcome+(atLastValid?' The next minute is the hard stop.':'')+' Booking unchanged.';
     if(by('delay-result').textContent!==message)by('delay-result').textContent=message;
-    jump.textContent=delay?'Clear delay':'Test +'+change+' min';
+    jump.textContent=delay?'Clear delay':canTestExpiry?'Test +'+change+' min':'Last valid minute';
   }
   slider.oninput=show;
-  jump.onclick=()=>{slider.value=Number(slider.value)?0:change;show()};
+  jump.onclick=()=>{slider.value=Number(slider.value)?0:target;show()};
   show();
 }
 function update(){

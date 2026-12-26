@@ -13,7 +13,7 @@ function simulate(){
  els[id]={id,value:options[id==='station'?0:1],set selectedIndex(i){this.value=options[i]}};
  }
  Object.assign(els.queue,{replaceChildren(){},append(row){this.lastChild=row}});
- els.downloads=[];
+ els.downloads=[];els.ticketInputs={};
  const objectUrls=new Map();
  const URL={
  createObjectURL(blob){const url='blob:decision-'+els.downloads.length;objectUrls.set(url,blob);return url},
@@ -22,7 +22,7 @@ function simulate(){
  const document={getElementById:id=>els[id],querySelectorAll:q=>q.startsWith('.fields')?inputs:inputs.concat(els.station,els.release),createElement:tag=>tag==='a'?{
  click(){els.downloads.push({filename:this.download,blob:objectUrls.get(this.href)})}
  }:({
- set innerHTML(v){els[v.match(/id="(why\d+)"/)[1]]={parentElement:this}},classList:{toggle(){}},querySelectorAll:()=>[{},{}],querySelector:()=>({focus(){}})})};
+ set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector:()=>({focus(){}})})};
  const context=vm.createContext({document,Blob,URL,setTimeout:callback=>callback()});
  for(const name of ['match','desk'])vm.runInContext(fs.readFileSync('public/'+name+'.js','utf8'),context);
  return els;
@@ -118,3 +118,13 @@ test('testing the next cutoff never edits the booking, recommendation or receipt
  assert.equal(d['delay-result'].textContent,'');
  d.reset.onclick();assert.equal(Number(d.delay.value),0);
 });
+
+ test('a one-minute job never rehearses an invalid review time at the hard stop',()=>{
+  const d=simulate();
+  d.setup.value='0';d.setup.oninput();d.clean.value='0';d.clean.oninput();
+  const duration=d.ticketInputs.why1[0];duration.valueAsNumber=1;duration.oninput();
+  assert.equal(d.boundary.textContent,'Last valid minute');
+  const receipt=d['receipt-text'].textContent;d.boundary.onclick();
+  assert.equal(Number(d.delay.value),44);assert.match(d['delay-result'].textContent,/14:59.*Cleanup ends at 15:00.*next minute is the hard stop/);
+  assert.equal(d['receipt-text'].textContent,receipt);d.boundary.onclick();assert.equal(Number(d.delay.value),0);
+ });

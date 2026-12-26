@@ -1,0 +1,394 @@
+[
+  {
+    "id": "A1",
+    "group": "skip",
+    "scenario": "Overlong oldest, unchecked next.",
+    "window": {
+      "start": "14:00",
+      "now": "14:15",
+      "end": "15:00",
+      "grace": 15,
+      "setup": 5,
+      "clean": 5,
+      "release": "absent"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 40,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 15,
+        "ready": false
+      },
+      {
+        "id": 3,
+        "run": 25,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": 3,
+      "finish": "14:50",
+      "hold": false
+    }
+  },
+  {
+    "id": "B1",
+    "group": "skip",
+    "scenario": "Overlong oldest, unchecked next.",
+    "window": {
+      "start": "10:00",
+      "now": "10:10",
+      "end": "10:47",
+      "grace": 10,
+      "setup": 3,
+      "clean": 4,
+      "release": "absent"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 31,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 12,
+        "ready": false
+      },
+      {
+        "id": 3,
+        "run": 24,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": 3,
+      "finish": "10:41",
+      "hold": false
+    }
+  },
+  {
+    "id": "A2",
+    "group": "grace",
+    "scenario": "One minute before release threshold.",
+    "window": {
+      "start": "14:00",
+      "now": "14:14",
+      "end": "15:00",
+      "grace": 15,
+      "setup": 5,
+      "clean": 5,
+      "release": "absent"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 10,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 15,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": null,
+      "finish": null,
+      "hold": true
+    }
+  },
+  {
+    "id": "B2",
+    "group": "grace",
+    "scenario": "One minute before release threshold.",
+    "window": {
+      "start": "09:00",
+      "now": "09:09",
+      "end": "09:40",
+      "grace": 10,
+      "setup": 3,
+      "clean": 4,
+      "release": "absent"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 10,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 12,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": null,
+      "finish": null,
+      "hold": true
+    }
+  },
+  {
+    "id": "A3",
+    "group": "unconfirmed",
+    "scenario": "Staff have not verified no-show.",
+    "window": {
+      "start": "15:00",
+      "now": "15:20",
+      "end": "16:00",
+      "grace": 15,
+      "setup": 5,
+      "clean": 5,
+      "release": "pending"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 15,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 10,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": null,
+      "finish": null,
+      "hold": true
+    }
+  },
+  {
+    "id": "B3",
+    "group": "unconfirmed",
+    "scenario": "Staff have not verified no-show.",
+    "window": {
+      "start": "08:30",
+      "now": "08:45",
+      "end": "09:10",
+      "grace": 10,
+      "setup": 4,
+      "clean": 4,
+      "release": "pending"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 12,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 9,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": null,
+      "finish": null,
+      "hold": true
+    }
+  },
+  {
+    "id": "A4",
+    "group": "exact",
+    "scenario": "First ready job fits exactly.",
+    "window": {
+      "start": "13:00",
+      "now": "13:10",
+      "end": "13:45",
+      "grace": 10,
+      "setup": 5,
+      "clean": 5,
+      "release": "absent"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 25,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 12,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": 1,
+      "finish": "13:45",
+      "hold": false
+    }
+  },
+  {
+    "id": "B4",
+    "group": "exact",
+    "scenario": "First ready job fits exactly.",
+    "window": {
+      "start": "11:00",
+      "now": "11:12",
+      "end": "11:42",
+      "grace": 10,
+      "setup": 4,
+      "clean": 3,
+      "release": "absent"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 23,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 12,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": 1,
+      "finish": "11:42",
+      "hold": false
+    }
+  },
+  {
+    "id": "A5",
+    "group": "no-fit",
+    "scenario": "No job fits after buffers.",
+    "window": {
+      "start": "16:00",
+      "now": "16:15",
+      "end": "16:35",
+      "grace": 15,
+      "setup": 4,
+      "clean": 4,
+      "release": "absent"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 13,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 8,
+        "ready": false
+      },
+      {
+        "id": 3,
+        "run": 16,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": null,
+      "finish": null,
+      "hold": false
+    }
+  },
+  {
+    "id": "B5",
+    "group": "no-fit",
+    "scenario": "No job fits after buffers.",
+    "window": {
+      "start": "10:00",
+      "now": "10:15",
+      "end": "10:35",
+      "grace": 10,
+      "setup": 3,
+      "clean": 4,
+      "release": "absent"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 14,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 7,
+        "ready": false
+      },
+      {
+        "id": 3,
+        "run": 15,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": null,
+      "finish": null,
+      "hold": false
+    }
+  },
+  {
+    "id": "A6",
+    "group": "early",
+    "scenario": "Staff verified early release.",
+    "window": {
+      "start": "14:00",
+      "now": "14:05",
+      "end": "14:40",
+      "grace": 15,
+      "setup": 5,
+      "clean": 5,
+      "release": "cancel"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 25,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 15,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": 1,
+      "finish": "14:40",
+      "hold": false
+    }
+  },
+  {
+    "id": "B6",
+    "group": "early",
+    "scenario": "Staff verified early release.",
+    "window": {
+      "start": "09:00",
+      "now": "09:06",
+      "end": "09:36",
+      "grace": 10,
+      "setup": 3,
+      "clean": 4,
+      "release": "cancel"
+    },
+    "tickets": [
+      {
+        "id": 1,
+        "run": 23,
+        "ready": true
+      },
+      {
+        "id": 2,
+        "run": 11,
+        "ready": true
+      }
+    ],
+    "expected": {
+      "pick": 1,
+      "finish": "09:36",
+      "hold": false
+    }
+  }
+]
