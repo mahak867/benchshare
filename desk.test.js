@@ -151,3 +151,14 @@ test('held receipt records changing readiness without authorizing release',()=>{
  assert.match(pin,/T2 \/ 15 min \/ On hold � Staff checks pending/);
  assert.notEqual(d['receipt-text'].textContent,original);
 });
+test('staged handoff example maps the full shrinking window without changing decision during rehearsal',()=>{
+ const d=simulate();d['example-handoffs'].onclick();
+ assert.equal(d['handoff-label'].textContent,'All setup-start windows (4)');
+ assert.equal(d['handoff-detail'].open,true);
+ assert.match(d['handoff-windows'].innerHTML,/14:16-14:30.*Ticket T2.*14:31-14:45.*Ticket T3.*14:46-15:04.*No ready fit/);
+ const receipt=d['receipt-text'].textContent;
+ d.delay.value=16;d.delay.oninput();assert.match(d['delay-result'].textContent,/14:31.*T3 fits/);
+ assert.match(d.summary.innerHTML,/Offer ticket T1/);assert.equal(d['receipt-text'].textContent,receipt);
+ d['example-grace'].onclick();assert.equal(d['handoff-detail'].hidden,true);
+ d.reset.onclick();assert.equal(d['handoff-detail'].open,false);assert.match(d['handoff-label'].textContent,/\(2\)/);
+});

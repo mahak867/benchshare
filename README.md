@@ -18,18 +18,18 @@ Run npm test and npm run build. The receipt test exercises the browser controlle
 
 ## Hosting boundary
 
-Production is deployed on AWS Amplify Gen 3 (us-east-1) via a prebuilt ZIP of `dist`, deployment `o3dp1ygusf`, on Basic with overages disabled. The demo has no backend, database, authentication, external integration, or environment variables. Production and preview access log delivery are off. A separate Vercel preview is not the competition host.
+Production is deployed on AWS Amplify Gen 3 (us-east-1) via a prebuilt ZIP of `dist`, deployment `rc1c818pcb`, on Basic with overages disabled. The demo has no backend, database, authentication, external integration, or environment variables. Production and preview access log delivery are off. A separate Vercel preview is not the competition host.
 
 ## Astro static build
 
-The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 24 behavior and fixture tests. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
+The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 30 behavior, fixture and independent-oracle test groups. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
 
 
 ## Product-quality comparison workflow (24 Dec)
 
 Inspired by general product patterns in [Cal.com scheduling](https://site.cal.com/scheduling) (availability constraints), [Skedda features](https://www.skedda.com/features) (resource-specific rules) and [Linear priority](https://linear.app/docs/project-priority) (clear queue ordering). BenchShare uses its own purpose-specific layout, wording, colors and assets; it does not reproduce any provider UI.
 
-- Use First fit, Grace period, and No workable gap to load clearly fictional examples. These replace current edits, not previously pinned comparisons.
+- Use First fit, Grace period, No workable gap, and Staged handoffs to load clearly fictional examples. These replace current edits, not previously pinned comparisons.
 - The queue shows actual specimen ticket counts (waiting, needs staff check, time fits). A fit count under a hold is only a time calculation; it never means staff authorized an offer.
 - Pin up to three valid decisions in the current session. Compare the recommendation, review time, hard stop and rationale. Invalid inputs cannot be pinned. Download decision includes current inputs, queue reasons and pinned comparisons. Reset clears the pins; no storage or network integration.
 - Custom workshop-focused styling, focus-visible controls, adaptive layout and reduced-motion CSS. The logic remains the same deterministic oldest-ready-fit rule.
@@ -38,9 +38,15 @@ Inspired by general product patterns in [Cal.com scheduling](https://site.cal.co
 
 The desk calculates the last possible setup start for the selected job. Use the slider or Test +11 min to preview the first minute that T3 no longer fits. Move the slider one minute back to test its exact 14:25 cutoff. After Hard stop +5 min, Test +1 min shows T3 while the current recommendation stays T1. These are fictional changes. The preview cannot edit tickets, authorize release, alter the booking or replace the receipt. Changing actual inputs resets the preview; re-entering unchanged values does not. A hold hides it. The first paint marks the exact cutoff on the clock-anchored ruler, and a held receipt distinguishes pending staff checks from time fit.
 
-24 local tests passed including cutoff, hold, invalid input, and receipt isolation. Astro source parity, build output allowlist, 320px browser view and slider keyboard checks passed. Public deployment and the Basic plan configuration are verified; no human pilot or final billing statement has been verified.
+30 local test groups passed including cutoff, hold, invalid input, and receipt isolation. Astro source parity, build output allowlist, 320px browser view and slider keyboard checks passed. Public deployment and the Basic plan configuration are verified; no human pilot or final billing statement has been verified.
 
 
 ## Pilot and license
 
 The matched A/B case packet (`PILOT.md`, `pilot-cases.json`, `pilot-results-template.csv`) is ready for a consented tabletop exercise. The fixture checks do not constitute pilot data. Original project source is licensed under MIT; third-party dependencies retain their own licenses.
+
+## Complete setup-start handoff rehearsal (release 7)
+
+Load **Staged handoffs**. Three ready jobs require 40, 25 and 10 minutes. The actual 14:15 decision is T1; every possible setup-start minute has a definite first-fit outcome. T1 fits at 14:15, T2 from 14:16 through 14:30, T3 from 14:31 through 14:45, and none fits from 14:46 through 15:04. The range ruler and accessible list expose the whole handoff frontier. Scrubbing does not authorize release, change the actual recommendation, or modify the receipt. The next booking remains the hard stop.
+
+Independent synthetic validation: an independently written minute-occupancy reference checks 1,695 planning calls and 15,976 delay-preview calls (17,671 comparisons total, zero mismatches). The separate frontier tests exercise exact inclusive boundaries and compare every minute of generated queues with a fresh plan. Run npm test or node --test oracle.test.js. The synthetic validation is not a real-world user study and makes no claim about staff time saved or utilization improvement. Local browser confirmed a persisted anonymous text receipt and 320px layout. Live production v7 verified the full handoff example, delay isolation and grace hold.

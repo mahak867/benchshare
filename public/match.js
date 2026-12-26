@@ -9,7 +9,7 @@ function plan({start,now,end,grace,setup,clean,release},queue) {
   const a=minute(start), b=minute(now), c=minute(end);
   const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
   if(!(a<=b&&b<c)||![grace,setup,clean].every(n=>valid(n,0,120)))
-    return {error:'Check the same-day times and allowances. Review at or after start and before hard stop. Use 0–120 whole minutes.'};
+    return {error:'Check the same-day times and allowances. Review at or after start and before hard stop. Use 0-120 whole minutes.'};
   const left=c-b, available=left-setup-clean;
   const hold=release==='cancel'?'' : release!=='absent' ? 'Wait for staff to confirm release.' :
     a+grace>=c?'Grace period covers the remaining slot.' :
@@ -31,4 +31,23 @@ function delayPreview(fields,queue,minutes) {
   const later=plan({...fields,now},queue);
   return {now,ticket:later.pick?.id??null,finish:later.finish};
 }
-if(typeof module!=='undefined') module.exports={plan,minute,clock,delayPreview};
+// A shrinking window cannot make an ineligible job eligible. Only successively
+// shorter, ready jobs can take over the first-fit recommendation. Each range is
+// inclusive and stops before the hard stop; no authority or queue state changes.
+function handoffWindows(fields,queue) {
+  const current=plan(fields,queue);
+  if(!current.pick)return [];
+  const begin=minute(fields.now),stop=minute(fields.end),overhead=fields.setup+fields.clean;
+  let cursor=begin;
+  const windows=[];
+  for(const row of current.rows){
+    if(row.reason!=='Fits')continue;
+    const through=stop-overhead-row.run;
+    if(through<cursor)continue;
+    windows.push({ticket:row.id,from:clock(cursor),through:clock(through),start:cursor-begin,length:through-cursor+1});
+    cursor=through+1;
+  }
+  if(cursor<stop)windows.push({ticket:null,from:clock(cursor),through:clock(stop-1),start:cursor-begin,length:stop-cursor});
+  return windows;
+}
+if(typeof module!=='undefined') module.exports={plan,minute,clock,delayPreview,handoffWindows};

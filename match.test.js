@@ -40,3 +40,29 @@ test('every cutoff fits through its last minute and expires one minute later',()
   assert.equal(delayPreview(slot,jobs,d+1).ticket,null);
  }
 });
+
+const {handoffWindows}=require('./public/match.js');
+test('complete handoff frontier gives contiguous inclusive windows and skips longer, unchecked or invalid jobs',()=>{
+ const fields={...slot,end:'15:05'};
+ const jobs=[{id:1,run:40,ready:true},{id:2,run:25,ready:false},{id:3,run:25,ready:true},{id:4,run:30,ready:true},{id:5,run:10,ready:true},{id:6,run:0,ready:true}];
+ assert.deepEqual(handoffWindows(fields,jobs),[
+  {ticket:1,from:'14:15',through:'14:15',start:0,length:1},
+  {ticket:3,from:'14:16',through:'14:30',start:1,length:15},
+  {ticket:5,from:'14:31',through:'14:45',start:16,length:15},
+  {ticket:null,from:'14:46',through:'15:04',start:31,length:19}
+ ]);
+ for(const edits of [{release:'pending'},{now:'14:14'},{end:'14:22'},{setup:-1}])assert.deepEqual(handoffWindows({...fields,...edits},jobs),[]);
+ for(const w of handoffWindows(fields,jobs))for(let d=w.start;d<w.start+w.length;d++)assert.equal(delayPreview(fields,jobs,d).ticket,w.ticket);
+});
+test('every generated frontier minute agrees with a fresh plan, including zero-overhead final minute',()=>{
+ for(let a=1;a<=40;a+=3)for(let b=1;b<=40;b+=4)for(let c=1;c<=40;c+=7){
+  const fields={...slot,setup:0,clean:0};
+  const jobs=[{id:1,run:a,ready:true},{id:2,run:b,ready:true},{id:3,run:c,ready:true}];
+  const ranges=handoffWindows(fields,jobs);
+  assert.equal(ranges.reduce((n,w)=>n+w.length,0),45);
+  for(let d=0;d<45;d++){
+   const w=ranges.find(w=>d>=w.start&&d<w.start+w.length);
+   assert.equal(w.ticket,plan({...fields,now:clock(855+d)},jobs).pick?.id??null);
+  }
+ }
+});

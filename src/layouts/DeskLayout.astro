@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>BenchShare � Standby desk</title>
-<link is:inline rel="stylesheet" href="desk.css?v=6"><script is:inline defer src="match.js?v=6"></script><script is:inline defer src="desk.js?v=6"></script></head>
+<link is:inline rel="stylesheet" href="desk.css?v=7"><script is:inline defer src="match.js?v=7"></script><script is:inline defer src="desk.js?v=7"></script></head>
 <body><a class="skip-link" href="#desk-main">Skip to standby desk</a><header><strong><i aria-hidden="true"></i>BenchShare</strong><div class="pair"><span class="mode">Local simulation</span><button id="reset">Reset demo</button></div></header>
 <main id="desk-main"><div class="intro"><div><h1>Standby desk</h1><p>Find a ready job for a released workshop slot. Planning only.</p></div><details id="examples"><summary>Load an example</summary>
-<p>Replaces edits with fictional tickets. Keeps pinned decisions.</p><div class="scenario-actions"><button id="example-fit">First fit</button><button id="example-grace">Grace period</button><button id="example-tight">No workable gap</button></div></details></div>
+<p>Replaces edits with fictional tickets. Keeps pinned decisions.</p><div class="scenario-actions"><button id="example-fit">First fit</button><button id="example-grace">Grace period</button><button id="example-tight">No workable gap</button><button id="example-handoffs">Staged handoffs</button></div></details></div>
 <section class="result"><div id="summary" aria-live="polite"></div>
 <div id="delay-tool" hidden>
 <div class="delay-line"><label for="delay">Setup-start rehearsal</label><span id="delay-count" aria-hidden="true"></span></div>
@@ -18,6 +18,7 @@
 <div class="delay-scale" aria-hidden="true"><span id="delay-start"></span><span id="delay-end"></span></div>
 <div class="delay-line"><p id="delay-result" role="status"></p><button id="boundary" type="button">Test cutoff</button></div>
 </div>
+<details id="handoff-detail" class="handoff-detail"><summary id="handoff-label">All setup-start windows</summary><ol id="handoff-windows"></ol><p>Each range includes both shown minutes. Rehearsal only; staff must recheck release.</p></details>
 </div>
 <div class="quick"><button id="early">Review 1 min earlier</button><button id="extend">Hard stop +5 min</button><a href="#window">Edit booking</a></div><div class="decision-actions"><button id="capture">Pin comparison</button><button id="receipt">Download decision</button></div><span id="pin-status" role="status"></span><details class="receipt-preview"><summary>View receipt text</summary><pre id="receipt-text"></pre></details></section>
 <p class="notice">Confirm with staff before offering a slot. No booking is made.</p>

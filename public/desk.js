@@ -43,7 +43,12 @@ function configureDelay(fields, result) {
   slider.removeAttribute('aria-valuetext');
   count.textContent='';
   setStatus('');
+  by('handoff-detail').hidden=!result.pick;
+  by('handoff-windows').innerHTML='';
   if(!result.pick){cutoff.textContent='';return;}
+  const windows=handoffWindows(fields,queue);
+  by('handoff-label').textContent='All setup-start windows ('+windows.length+')';
+  by('handoff-windows').innerHTML=windows.map(w=>'<li><span>'+w.from+(w.through===w.from?'':'-'+w.through)+'</span><strong>'+(w.ticket===null?'No ready fit':'Ticket T'+w.ticket)+'</strong></li>').join('');
 
   const change=result.available-result.pick.run+1;
   const target=Math.min(change,result.left-1);
@@ -60,6 +65,10 @@ function configureDelay(fields, result) {
   ruler.setProperty('--selectable',100*(result.left-1)/result.left+'%');
   ruler.setProperty('--change',100*target/result.left+'%');
   ruler.setProperty('--tick',100*(result.left>180?30:result.left>60?10:5)/result.left+'%');
+  ruler.setProperty('--handoffs',windows.flatMap((w,i)=>{
+    const color=w.ticket===null?'#91a899':i===0?'#c6dc90':i%2?'#8ebcc4':'#edb77e';
+    return [color+' '+(100*w.start/result.left)+'%',color+' '+(100*(w.start+w.length)/result.left)+'%'];
+  }).join(','));
   function show(){
     const delay=Number(slider.value);
     const preview=delayPreview(fields,queue,delay);
@@ -139,11 +148,18 @@ function loadExample(kind){
   by('station').selectedIndex=0;by('release').selectedIndex=1;
   if(kind==='grace')by('now').value='14:14';
   if(kind==='tight')by('end').value='14:22';
-  queue=seed();next=4;draw();
+  queue=seed();next=4;
+  if(kind==='handoffs'){
+    by('end').value='15:05';
+    queue=[{id:1,run:40,ready:true},{id:2,run:25,ready:true},{id:3,run:10,ready:true}];
+    by('handoff-detail').open=true;
+  }else by('handoff-detail').open=false;
+  draw();
 }
 by('example-fit').onclick=()=>loadExample('fit');
 by('example-grace').onclick=()=>loadExample('grace');
 by('example-tight').onclick=()=>loadExample('tight');
+by('example-handoffs').onclick=()=>loadExample('handoffs');
 by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins()}};
 by('clearPins').onclick=()=>{pins=[];drawPins()};
 by('reset').onclick=()=>{pins=[];loadExample('fit');drawPins()};

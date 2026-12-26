@@ -147,7 +147,7 @@ button:active:not(:disabled){transform:scale(.98)}
 .delay-ruler{position:relative;height:var(--touch);margin-inline:9px}
 .delay-rail{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,#91a899 0 1px,transparent 1px var(--tick)) center/100% 16px no-repeat}
 .delay-rail::before,.delay-rail::after{content:"";position:absolute;top:50%;transform:translateY(-50%)}
-.delay-rail::before{inset-inline:0;height:4px;background:linear-gradient(to right,#c6dc90 0 var(--change),#91a899 var(--change) 100%)}
+.delay-rail::before{inset-inline:0;height:4px;background:linear-gradient(to right,var(--handoffs,#91a899 0%,#91a899 100%))}
 .delay-rail::after{left:var(--change);height:26px;width:2px;background:#ffdaa2}
 input#delay{appearance:none;position:absolute;inset:0 auto auto -9px;width:calc(var(--selectable) + 18px);height:var(--touch);padding:0;margin:0;border:0;background:transparent;cursor:ew-resize}
 #delay::-webkit-slider-runnable-track{height:4px;background:transparent}
@@ -157,6 +157,14 @@ input#delay{appearance:none;position:absolute;inset:0 auto auto -9px;width:calc(
 .delay-scale{display:flex;justify-content:space-between;gap:12px;padding-inline:9px;color:#d1dfc2;font:600 12px/1.4 Consolas,monospace}
 #boundary{flex:none;margin-top:4px}
 #delay-result{flex:1;color:#e5efd9;font-size:14px}
+.handoff-detail{margin:8px 0 0;font-size:13px;color:#dbe8d5}
+.handoff-detail summary{text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:32px;line-height:32px;display:list-item}
+.handoff-detail ol{list-style:none;margin:0;padding:0;border-block:1px solid #ffffff26}
+.handoff-detail li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff1c;align-items:baseline}
+.handoff-detail li:last-child{border:0}
+.handoff-detail li span{font-family:Consolas,monospace;white-space:nowrap}
+.handoff-detail li strong{text-align:right;color:#f2f5e9}
+.handoff-detail p{margin-top:6px;font-size:12px;color:#d1dfc2}
 @media(forced-colors:active){
 .delay-rail{border-bottom:1px solid CanvasText}
 #delay::-webkit-slider-thumb{border:2px solid ButtonText}
