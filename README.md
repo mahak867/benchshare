@@ -24,7 +24,7 @@ Production is deployed on AWS Amplify Gen 3 (us-east-1) via a prebuilt ZIP of `d
 
 ## Astro static build
 
-The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 30 behavior, fixture and independent-oracle test groups. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
+The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 33 behavior, fixture, independent-oracle and synthetic-ablation test groups. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
 
 
 ## Product-quality comparison workflow (24 Dec)
@@ -52,3 +52,22 @@ The matched A/B case packet (`PILOT.md`, `pilot-cases.json`, `pilot-results-temp
 Load **Staged handoffs**. Three ready jobs require 40, 25 and 10 minutes. The actual 14:15 decision is T1; every possible setup-start minute has a definite first-fit outcome. T1 fits at 14:15, T2 from 14:16 through 14:30, T3 from 14:31 through 14:45, and none fits from 14:46 through 15:04. The range ruler and accessible list expose the whole handoff frontier. Scrubbing does not authorize release, change the actual recommendation, or modify the receipt. The next booking remains the hard stop.
 
 Independent synthetic validation: an independently written minute-occupancy reference checks 1,695 planning calls and 15,976 delay-preview calls (17,671 comparisons total, zero mismatches). The separate frontier tests exercise exact inclusive boundaries and compare every minute of generated queues with a fresh plan. Run npm test or node --test oracle.test.js. The synthetic validation is not a real-world user study and makes no claim about staff time saved or utilization improvement. Local browser confirmed a persisted anonymous text receipt and 320px layout. Live production v7 verified the full handoff example, delay isolation and grace hold.
+
+## Reproducible synthetic constraint ablation
+
+Run `npm run benchmark` (or `node benchmark.mjs`) and `npm test`. The 12 fixed case fixtures and an independent 1,040-window factorial stress matrix use the **same fictional windows and queue order** for both methods. The calendar-only comparator honors staff release and readiness but intentionally omits setup/cleanup from its fit calculation. It is a deliberately limited baseline, not a claim about any staff member, actual booking system or competing product.
+
+| Synthetic stress matrix | Calendar-only baseline | BenchShare |
+|---|---:|---:|
+| Selected offers | 320 | 224 |
+| Offers exceeding protected hard stop | 134 | 0 |
+| Exact first-fit / hold / no-candidate outcomes | 906/1040 | 1040/1040 |
+| Hypothetical overrun minutes summed across scenarios | 1594 | 0 |
+
+Of the baseline invalid offers, 38 were replaced with valid candidates and 96 correctly blocked. With zero setup/cleanup allowances (260 scenarios), both methods agreed exactly. An independent minute-occupancy reference reconstructed every setup-start minute of the 230 rehearsable windows in both corpora: 10,148 minutes, 498 ranges and 268 transitions, zero mismatches. These designed-case counts are **not** observed workplace outcomes, real equipment utilization, error frequencies or time saved. The 12 fixture cases are separate from the 1,040 stress windows; neither represents a measured real-world distribution.
+
+33 total automated test groups pass, including 3 additional ablation tests added after the video captured 30 passing groups. No production runtime changed in the benchmark-only update. The earlier 17,671 independent comparisons remain separate software correctness evidence.
+
+## Toolkit and deployment evidence
+
+The [AWS Agent Toolkit installation manifest](SKILL-EVIDENCE.json) documents the upstream Amplify skill v3 files, installed manually in the local project. On 26 Dec 2026, all 87 files were verified against the manifest's Git blob SHA-1 values, with no missing or mismatched files. The installed local AWS CLI 2.34.32 does not offer the new `agent-toolkit` or `amplifygen3` command; we used the skill's documented prebuilt/static hosting pattern through the AWS Amplify Gen 3 console. We do not represent manual installation as an official CLI invocation. AWS acceptance of this installation proof is pending.
