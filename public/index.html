@@ -1,19 +1,26 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>BenchShare · Standby desk</title>
-<link rel="stylesheet" href="desk.css?v=5"><script defer src="match.js?v=5"></script><script defer src="desk.js?v=5"></script></head>
+<title>BenchShare � Standby desk</title>
+<link rel="stylesheet" href="desk.css?v=6"><script defer src="match.js?v=6"></script><script defer src="desk.js?v=6"></script></head>
 <body><a class="skip-link" href="#desk-main">Skip to standby desk</a><header><strong><i aria-hidden="true"></i>BenchShare</strong><div class="pair"><span class="mode">Local simulation</span><button id="reset">Reset demo</button></div></header>
-<main id="desk-main"><div class="intro"><h1>Standby desk</h1><details id="examples"><summary>Load an example</summary>
+<main id="desk-main"><div class="intro"><div><h1>Standby desk</h1><p>Find a ready job for a released workshop slot. Planning only.</p></div><details id="examples"><summary>Load an example</summary>
 <p>Replaces edits with fictional tickets. Keeps pinned decisions.</p><div class="scenario-actions"><button id="example-fit">First fit</button><button id="example-grace">Grace period</button><button id="example-tight">No workable gap</button></div></details></div>
 <section class="result"><div id="summary" aria-live="polite"></div>
 <div id="delay-tool" hidden>
-<div class="delay-line"><label for="delay">What if setup is delayed?</label><span id="delay-count"></span></div>
-<div class="delay-line"><input type="range" id="delay" min="0" step="1" aria-describedby="delay-result"/><button id="boundary" type="button">Test cutoff</button></div>
-<p id="delay-result" role="status"></p>
+<div class="delay-line"><label for="delay">Setup-start rehearsal</label><span id="delay-count" aria-hidden="true"></span></div>
+<p id="delay-cutoff"></p>
+<div id="delay-controls">
+<div class="delay-ruler" id="delay-ruler">
+<div class="delay-rail" aria-hidden="true"></div>
+<input type="range" id="delay" min="0" step="1" aria-describedby="delay-cutoff"/>
+</div>
+<div class="delay-scale" aria-hidden="true"><span id="delay-start"></span><span id="delay-end"></span></div>
+<div class="delay-line"><p id="delay-result" role="status"></p><button id="boundary" type="button">Test cutoff</button></div>
+</div>
 </div>
 <div class="quick"><button id="early">Review 1 min earlier</button><button id="extend">Hard stop +5 min</button><a href="#window">Edit booking</a></div><div class="decision-actions"><button id="capture">Pin comparison</button><button id="receipt">Download decision</button></div><span id="pin-status" role="status"></span><details class="receipt-preview"><summary>View receipt text</summary><pre id="receipt-text"></pre></details></section>
-<p class="notice">Planning only. Confirm with staff before offering a slot. No booking is made.</p>
+<p class="notice">Confirm with staff before offering a slot. No booking is made.</p>
 <div class="layout"><section class="window-panel" id="window"><div class="panel-heading"><h2>Booking window</h2></div>
 <label>Station<select id="station"><option>Vinyl cutter</option><option>Embroidery machine</option><option>Other station</option></select></label>
 <label>Staff assessment<select id="release"><option value="pending">Awaiting confirmation</option><option value="absent" selected>Confirmed no-show</option><option value="cancel">Confirmed early release</option></select></label>
@@ -31,4 +38,4 @@
 <div id="queueStats" class="queue-stats" aria-live="polite"></div><div id="queue"></div></section>
 <section class="comparison"><div class="pair"><div class="panel-heading"><h2>Pinned comparisons</h2></div><button id="clearPins">Clear</button></div><p class="hint">Compare up to three local decisions without booking a time. Pins are cleared on reset or reload.</p><div id="pins" aria-live="polite"></div></section>
 </div>
-<footer>Fictional tickets · Local time snapshot · Reloading clears edits</footer></main></body></html>
+<footer>Fictional tickets � Local time snapshot � Reloading clears edits</footer></main></body></html>

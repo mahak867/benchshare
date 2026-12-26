@@ -7,6 +7,10 @@ function simulate(){
  let value='';els[id].writes=0;
  Object.defineProperty(els[id],'innerHTML',{get(){return value},set(v){value=v;this.writes++}});
  }
+ Object.assign(els.delay,{attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});
+ els['delay-ruler'].style={setProperty(){}};
+ let status='';els['delay-result'].writes=0;
+ Object.defineProperty(els['delay-result'],'textContent',{get(){return status},set(v){status=v;this.writes++}});
  const inputs=[...html.matchAll(/<input id="(\w+)" type="(\w+)"[^>]* value="([^"]+)"/g)].map(([,id,type,value])=>els[id]={id,type,value,defaultValue:value,get valueAsNumber(){return Number(this.value)}});
  for(const id of ['station','release']){
  const options=[...html.split('id="'+id+'">')[1].split('</select>')[0].matchAll(/<option(?: value="([^"]+)")?[^>]*>([^<]+)/g)].map(m=>m[1]||m[2]);
@@ -97,7 +101,7 @@ test('download includes the current decision and preserves queue reasons for pin
  d['example-fit'].onclick();
  const [,comparisons]=(await download()).split(divider);
  const [,hold]=comparisons.split('Slot on hold');
- assert.match(hold,/^T3 \/ 25 min \/ On hold$/m);
+ assert.match(hold,/^T3 \/ 25 min \/ On hold � Fits by time$/m);
 
  d.reset.onclick();
  assert.equal(await download(),firstFit);
@@ -128,3 +132,22 @@ test('testing the next cutoff never edits the booking, recommendation or receipt
   assert.equal(Number(d.delay.value),44);assert.match(d['delay-result'].textContent,/14:59.*Cleanup ends at 15:00.*next minute is the hard stop/);
   assert.equal(d['receipt-text'].textContent,receipt);d.boundary.onclick();assert.equal(Number(d.delay.value),0);
  });
+
+test('cutoff is visible before scrubbing; unchanged input does not announce again',()=>{
+ const d=simulate();
+ assert.match(d['delay-cutoff'].textContent,/T3 through 14:25.*No fit from 14:26/);
+ d.boundary.onclick();const count=d['delay-result'].writes;
+ assert.match(d.delay.attrs['aria-valuetext'],/14:26/);
+ d.now.oninput();assert.equal(d['delay-result'].writes,count);assert.equal(Number(d.delay.value),11);
+ d.extend.onclick();assert.match(d['delay-cutoff'].textContent,/T1 through 14:15.*T3 from 14:16/);
+});
+test('held receipt records changing readiness without authorizing release',()=>{
+ const d=simulate();d['example-grace'].onclick();d.capture.onclick();
+ const original=d['receipt-text'].textContent;
+ assert.match(original,/T2 \/ 15 min \/ On hold � Staff checks pending/);
+ const ready=d.ticketInputs.why2[1];ready.checked=true;ready.onchange();
+ const [current,pin]=d['receipt-text'].textContent.split('Pinned comparisons (session only):');
+ assert.match(current,/Slot on hold/);assert.match(current,/T2 \/ 15 min \/ On hold � Fits by time/);
+ assert.match(pin,/T2 \/ 15 min \/ On hold � Staff checks pending/);
+ assert.notEqual(d['receipt-text'].textContent,original);
+});
