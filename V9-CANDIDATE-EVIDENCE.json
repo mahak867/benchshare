@@ -1,0 +1,17 @@
+{
+  "release": "v9-candidate",
+  "status": "Local tested release candidate; not deployed",
+  "basedOnCommit": "0231390df6be8094c799cec3567ff82cd598db4b",
+  "productionUrl": "https://benchshare.amplify.app/",
+  "productionRelease": "v7",
+  "deploymentId": null,
+  "verificationDate": "2026-12-27",
+  "verificationScope": "Four local dist bytes matched the candidate ZIP. Desktop browser verified initial T3, pin and extension T1, rehearsal back to T3 while actual T1 remains, protected hold at 14:14, and 320px viewport without horizontal control clipping. Production remains v7.",
+  "archiveSha256": "9b05f6ab40730cb9841d5da2044347539abf90823ca58f0ad46f8ed1eace2ba3",
+  "filesSha256": {
+    "desk.css": "b6da6c4a89853644dc422ec17d9c47fa57f2eef11f43d012033697da57d46013",
+    "desk.js": "d91ff9ab8c5fa462527d95a2e787e77b59d0aba8e1e2de5b200ad38de86ad6a7",
+    "index.html": "ac487cfa96e375355e7de4140b57ad16ad501ba7da4333151cfc0703bbd1c30d",
+    "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc"
+  }
+}

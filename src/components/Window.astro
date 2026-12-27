@@ -1,11 +1,17 @@
-<section class="window-panel" id="window"><div class="panel-heading"><h2>Booking window</h2></div>
-<label>Station<select id="station"><option>Vinyl cutter</option><option>Embroidery machine</option><option>Other station</option></select></label>
-<label>Staff assessment<select id="release"><option value="pending">Awaiting confirmation</option><option value="absent" selected>Confirmed no-show</option><option value="cancel">Confirmed early release</option></select></label>
-<div class="fields">
-<label>Booking start<input id="start" type="time" value="14:00"></label>
-<label>Grace (min)<input id="grace" type="number" min="0" max="120" value="15"></label>
-<label>Review time<input id="now" type="time" value="14:15"></label>
-<label>Hard stop<input id="end" type="time" value="15:00"></label>
-<label>Setup (min)<input id="setup" type="number" min="0" max="120" value="5"></label>
-<label>Cleanup (min)<input id="clean" type="number" min="0" max="120" value="5"></label></div>
-<p class="hint">All times are local, on one day. Set the hard stop to the earliest of the next booking, closure or maintenance. Use your own site policy. Changing the booking start or station requires a new staff assessment.</p></section>
+<section class="window-panel" id="window" aria-labelledby="booking-heading" tabindex="-1">
+  <div class="pair">
+    <h2 id="booking-heading">Booking window</h2>
+    <a href="#summary">View decision</a>
+  </div>
+  <label>Station<select id="station"><option>Vinyl cutter</option><option>Embroidery machine</option><option>Other station</option></select></label>
+  <label>Staff assessment<select id="release"><option value="pending">Awaiting confirmation</option><option value="absent" selected>Confirmed no-show</option><option value="cancel">Confirmed early release</option></select></label>
+  <div class="fields">
+    <label>Booking start<input id="start" type="time" value="14:00"></label>
+    <label>Grace (min)<input id="grace" type="number" min="0" max="120" value="15"></label>
+    <label>Review time<input id="now" type="time" value="14:15"></label>
+    <label>Hard stop<input id="end" type="time" value="15:00"></label>
+    <label>Setup (min)<input id="setup" type="number" min="0" max="120" value="5"></label>
+    <label>Cleanup (min)<input id="clean" type="number" min="0" max="120" value="5"></label>
+  </div>
+  <p class="hint">Use local times on the same day. The next booking, closure or maintenance sets the earliest hard stop. Follow site policy. Reassess release after changing the booking start or station.</p>
+</section>

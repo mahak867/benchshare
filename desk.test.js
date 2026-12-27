@@ -19,7 +19,7 @@ function simulate(){
  els[id]={id,value:options[id==='station'?0:1],set selectedIndex(i){this.value=options[i]}};
  }
  Object.assign(els.queue,{replaceChildren(){},append(row){this.lastChild=row}});
- els.downloads=[];els.ticketInputs={};els.ticketMarkup={};
+ els.downloads=[];els.ticketInputs={};els.ticketMarkup={};els.removers={};
  const objectUrls=new Map();
  const URL={
  createObjectURL(blob){const url='blob:decision-'+els.downloads.length;objectUrls.set(url,blob);return url},
@@ -28,7 +28,7 @@ function simulate(){
  const document={getElementById:id=>els[id],querySelectorAll:q=>q.startsWith('.fields')?inputs:inputs.concat(els.station,els.release),createElement:tag=>tag==='a'?{
  click(){els.downloads.push({filename:this.download,blob:objectUrls.get(this.href)})}
  }:({
- set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs;els.ticketMarkup[id]=v},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector:()=>({focus(){}})})};
+ set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs;els.ticketMarkup[id]=v;this.remove=els.removers[id]={focus(){els.activeElement=this}}},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector(selector){return selector==='button'?this.remove:{focus(){}}}})};
  const context=vm.createContext({document,Blob,URL,setTimeout:callback=>callback()});
  for(const name of ['match','desk'])vm.runInContext(fs.readFileSync('public/'+name+'.js','utf8'),context);
  return els;
@@ -214,4 +214,32 @@ test('keyboard focus is restored after closing examples and disabling pin contro
  d.now.value='';d.now.oninput();d.clearPins.focus();d.clearPins.onclick();
  assert.equal(d.capture.disabled,true);assert.equal(d.activeElement,d['comparison-heading']);
  d.reset.focus();d.reset.onclick();assert.equal(d.activeElement,d.reset);
+});
+test('decision ruler labels both physical endpoints and keeps the actual setup cutoff during preview',()=>{
+ const d=simulate(), actual=d.summary.innerHTML;
+ assert.match(actual,/Review <time>14:15<\/time>/);
+ assert.match(actual,/Hard stop <time>15:00<\/time>/);
+ assert.match(actual,/Setup 5m.*Run 25m.*Cleanup 5m.*Spare 10m/);
+ assert.match(actual,/T1<\/b> 5 min over.*T2<\/b> staff checks pending/);
+ assert.match(actual,/Start setup by <strong>14:25<\/strong>/);
+ d.boundary.onclick();
+ assert.equal(d.summary.innerHTML,actual);
+ d.extend.onclick();
+ assert.match(d.summary.innerHTML,/Start setup by <strong>14:15<\/strong>/);
+ assert.match(d.summary.innerHTML,/Hard stop <time>15:05<\/time>/);
+ assert.match(d.summary.innerHTML,/Spare 0m/);
+ d.early.onclick();
+ assert.doesNotMatch(d.summary.innerHTML,/class="timeline"|Start setup by|Still in line/);
+});
+test('removing a ticket keeps focus on a neighboring ticket, falling back to Add for an empty line',()=>{
+ const d=simulate();
+ d.removers.why2.onclick();
+ assert.equal(d.activeElement,d.removers.why3);
+ d.removers.why3.onclick();
+ assert.equal(d.activeElement,d.removers.why1);
+ d.removers.why1.onclick();
+ assert.equal(d.activeElement,d.add);
+ assert.equal(d.count.textContent,'0 / 50');
+ assert.equal(d['delay-tool'].hidden,true);
+ assert.match(d.summary.innerHTML,/No ready job fits/);
 });
