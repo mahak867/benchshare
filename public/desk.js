@@ -25,7 +25,14 @@ function draw(){
     const [duration,ready]=row.querySelectorAll('input');
     duration.oninput=()=>{job.run=duration.valueAsNumber;update(false,job.id)};
     ready.onchange=()=>{job.ready=ready.checked;update(false,job.id)};
-    row.querySelector('button').onclick=()=>{queue=queue.filter(j=>j!==job);draw();by('add').focus()};
+    row.querySelector('button').onclick=()=>{
+      const index=queue.indexOf(job);
+      queue.splice(index,1);
+      const adjacent=queue[index]||queue[index-1];
+      draw();
+      if(adjacent)by('why'+adjacent.id).parentElement.querySelector('button').focus();
+      else by('add').focus();
+    };
     by('queue').append(row);
   }
   by('count').textContent=queue.length+' / 50';
@@ -33,6 +40,9 @@ function draw(){
   by('add').disabled=queue.length>=50;
   update(true);
 }
+// Tick spacing is shared by the allocation and preview. The hard stop
+// stays at 100%, even though the last selectable start is one minute earlier.
+const tickStep=minutes=>100*(minutes>180?30:minutes>60?10:5)/minutes+'%';
 function configureDelay(fields, result) {
   const slider=by('delay'), jump=by('boundary'), status=by('delay-result');
   const count=by('delay-count'), cutoff=by('delay-cutoff');
@@ -65,9 +75,9 @@ function configureDelay(fields, result) {
   const ruler=by('delay-ruler').style;
   ruler.setProperty('--selectable',100*(result.left-1)/result.left+'%');
   ruler.setProperty('--change',100*target/result.left+'%');
-  ruler.setProperty('--tick',100*(result.left>180?30:result.left>60?10:5)/result.left+'%');
+  ruler.setProperty('--tick',tickStep(result.left));
   ruler.setProperty('--handoffs',windows.flatMap((w,i)=>{
-    const color=w.ticket===null?'#91a899':i===0?'#c6dc90':i%2?'#8ebcc4':'#edb77e';
+    const color=w.ticket===null?'#89988e':i===0?'#295c46':i%2?'#327389':'#ac512c';
     return [color+' '+(100*w.start/result.left)+'%',color+' '+(100*(w.start+w.length)/result.left)+'%'];
   }).join(','));
   function show(){
@@ -93,21 +103,36 @@ function update(resetDelay=false,editedTicket=null){
   let title=r.error?'Review inputs':r.hold?'Slot on hold':pick?'Offer ticket T'+pick.id:'No ready job fits';
   const detail=r.error||r.hold||(pick?'Finish by '+r.finish+' including cleanup. '+(r.available-pick.run)+' min spare. Start setup by '+r.latestSetup+'.':'Keep the line in order. Recheck the hard stop and readiness.');
   const state=r.error?'error':r.hold?'hold':pick?'ready':'empty';
-  let summary='<div class="decision-heading" data-state="'+state+'"><div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><div class="decision-state">'+(r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate')+'</div><h2>'+title+'</h2><p>'+detail+'</p></div>';
+  const stateLabel=r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate';
+  const heading=pick?'Offer ticket <span>T'+pick.id+'</span>':title;
+  const timing=pick?'Finish by <strong>'+r.finish+'</strong> including cleanup. Start setup by <strong>'+r.latestSetup+'</strong>.':detail;
+  let summary='<div class="decision-heading" data-state="'+state+'">'+
+    '<div class="meta"><span>'+fields.station+' / '+(r.error?'Check times':r.left+' min left')+'</span>'+
+    '<span class="decision-state">'+stateLabel+'</span></div>'+
+    '<h2 aria-label="'+title+'">'+heading+'</h2><p>'+timing+'</p></div>';
   if(pick){
     const prior=r.rows.slice(0,r.rows.indexOf(pick));
-    const skipped=prior.slice(0,2).map(j=>'T'+j.id+' · '+j.reason.toLowerCase());
-    if(prior.length>2)skipped.push('+'+(prior.length-2)+' earlier tickets');
-    summary+='<p class="reason">'+(prior.length?'Still in line — '+skipped.join(' / '):'First in line and ready.')+'</p>';
+    const skipped=prior.slice(0,2).map(j=>'<span><b>T'+j.id+'</b> '+j.reason.toLowerCase()+'</span>');
+    if(prior.length>2)skipped.push('<span>+'+(prior.length-2)+' earlier tickets</span>');
+    summary+='<p class="reason">'+(prior.length?'Still in line '+skipped.join(' '):'First in line and ready.')+'</p>';
   }
   by('early').disabled=!(minute(fields.now)>minute(fields.start));
   by('extend').disabled=!(minute(fields.end)<=1434);
-  if(!r.error){
-    const parts=[['Setup',fields.setup],['Run',pick?.run||0],['Cleanup',fields.clean],['Spare',Math.max(0,r.available-(pick?.run||0))]];
-    if(r.available<0&&!r.hold)summary+='<p class="capacity-note">Setup and cleanup exceed this gap by '+(-r.available)+' min.</p>';
-    if(r.available>=0&&!r.hold){
+  if(!r.error&&!r.hold){
+    if(r.available<0){
+      summary+='<p class="capacity-note">Setup and cleanup exceed this gap by '+(-r.available)+' min.</p>';
+    }else{
       const used=fields.setup+fields.clean+(pick?.run||0);
-      summary+='<div class="timeline"><div class="scale"><time>'+fields.now+'</time><span>'+r.available+' min run capacity</span><time>'+fields.end+'</time></div><div class="bar" style="--step:'+(100*(r.left>180?30:r.left>60?10:5)/r.left)+'%" aria-hidden="true">'+parts.map(([label,n])=>'<div title="'+label+': '+n+' min" style="flex:'+n+'"></div>').join('')+'</div><p class="legend">'+parts.map(([t,n])=>'<span>'+t+' '+n+'m</span>').join('')+'</p><p class="capacity-note">'+(pick?used+' of '+r.left+' min planned · '+(r.left-used)+' min buffer':r.available+' min available for a ready job after setup and cleanup')+'</p></div>';
+      const parts=[['Setup',fields.setup],['Run',pick?.run||0],['Cleanup',fields.clean],['Spare',r.left-used]];
+      const allocation=pick?used+' of '+r.left+' min planned · '+(r.left-used)+' min buffer':
+        r.available+' min available for a ready job after setup and cleanup';
+      summary+='<div class="timeline">'+
+        '<div class="scale"><span>Review <time>'+fields.now+'</time></span>'+
+        '<span>'+r.available+' min run capacity</span><span>Hard stop <time>'+fields.end+'</time></span></div>'+
+        '<div class="bar" style="--step:'+tickStep(r.left)+'" aria-hidden="true">'+
+        parts.map(([label,n])=>'<div title="'+label+': '+n+' min" style="flex:'+n+'"></div>').join('')+'</div>'+
+        '<p class="legend">'+parts.map(([label,n])=>'<span>'+label+' '+n+'m</span>').join('')+'</p>'+
+        '<p class="sr-only">'+allocation+'</p></div>';
     }
   }
   // Avoid repeating live-region announcements and visual reveals on edits that do not change the decision.

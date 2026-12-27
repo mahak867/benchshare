@@ -9,6 +9,7 @@
     "verify:toolkit": "node verify-evidence.mjs toolkit",
     "verify:release": "node verify-evidence.mjs release",
     "verify:candidate": "node verify-evidence.mjs candidate",
+    "verify:candidate-v9": "node verify-evidence.mjs candidate-v9",
     "verify:production-snapshot": "node verify-evidence.mjs production-snapshot"
   },
   "devDependencies": {

@@ -15,7 +15,7 @@
 | View receipt text or download decision. | Anonymous input, reasons, and pinned comparisons; no booking or real person is contacted. |
 | Load Staged handoffs. | T1 at 14:15; T2 14:16–14:30; T3 14:31–14:45; no fit 14:46–15:04. |
 
-## Replay the engineering evidence (v8 review candidate)
+## Replay the engineering evidence (v9 review candidate)
 
 From the project root with Node 24:
 
@@ -24,7 +24,7 @@ node judge-replay.mjs
 node --test judge-replay.test.mjs policy-transfer.test.mjs oracle.test.js benchmark.test.mjs
 ```
 
-Both commands need no npm install, network, AWS credentials, or provider calls. `judge-replay.mjs` generates the comparison report directly from the matcher and fixed synthetic cases. It does not hard-code success counts. Existing `npm test`, `npm run verify:toolkit` and `npm run verify:candidate` have separate scopes; the last two require the documented local skill/build files. The [v7 production inventory](RELEASE-EVIDENCE.json) remains separate from the [v8 candidate inventory](CANDIDATE-EVIDENCE.json).
+Both commands need no npm install, network, AWS credentials, or provider calls. `judge-replay.mjs` generates the comparison report directly from the matcher and fixed synthetic cases. It does not hard-code success counts. Existing `npm test`, `npm run verify:toolkit` and `npm run verify:candidate-v9` have separate scopes; the last two require the documented local skill/build files. The [v7 production inventory](RELEASE-EVIDENCE.json) remains separate from the [v8 candidate inventory](CANDIDATE-EVIDENCE.json) and [v9 candidate inventory](V9-CANDIDATE-EVIDENCE.json).
 
 ### One policy decision, three honest alternatives
 
@@ -57,7 +57,7 @@ Two 50-ticket cases exercise the app's maximum documented queue. They matched **
 
 - Archived production v7 deployment `rc1c818pcb`; archive SHA-256 `4421a052839c9139616a470d777b24fef96e893a3b0be5688d4a00d7d59ced89`.
 - Matcher tested here: `9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc` (byte-identical to the separately inspected v7 archive entry). No new production deployment or remote bytes attestation is claimed. The four archived v7 files are available in [releases/v7](releases/v7/); `npm run verify:production-snapshot` checks them against the original v7 manifest without a build.
-- Local v8 candidate has **50** automated test groups passing in one `npm test` run, including four policy-transfer groups. These include three new judge-replay groups; v8 UI was not deployed. The original 17,671 independent plan/preview checks are a separate corpus; the new checks are not silently folded into that historical count.
+- Local v9 candidate has **52** automated test groups passing in one `npm test` run, including four policy-transfer groups. These include three new judge-replay groups; Neither v8 nor v9 UI was deployed. The original 17,671 independent plan/preview checks are a separate corpus; the new checks are not silently folded into that historical count.
 - Final 2:31 review video uses captured live v7 states and disclosed synthetic narration. Final public video link is not yet available; use the verified public URL after review/publication.
 - Existing Basic hosting, overages disabled; no final billing statement verified. Original 87/87 skill files matched their manifest and the pinned upstream tree; the completed 101/101 installation was separately verified December 27. Specific organizer acceptance of manual installation and use proof remains pending.
 
