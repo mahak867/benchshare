@@ -1,0 +1,24 @@
+        <section id="delay-tool" aria-labelledby="rehearsal" hidden>
+          <div class="delay-line">
+            <h2 id="rehearsal"><label for="delay">Setup-start rehearsal</label></h2>
+            <span id="delay-count" aria-hidden="true"></span>
+          </div>
+          <p id="delay-cutoff"></p>
+          <div id="delay-controls">
+            <div class="delay-ruler" id="delay-ruler">
+              <div class="delay-rail" aria-hidden="true"></div>
+              <input type="range" id="delay" min="0" step="1" aria-describedby="delay-cutoff rehearsal-note"/>
+            </div>
+            <div class="delay-scale" aria-hidden="true"><span id="delay-start"></span><span id="delay-end"></span></div>
+            <div class="delay-line preview">
+              <p id="delay-result" role="status"></p>
+              <p id="rehearsal-note">Test a later start. The decision and receipt stay unchanged.</p>
+              <button id="boundary" type="button">Test cutoff</button>
+            </div>
+          </div>
+          <details id="handoff-detail" class="handoff-detail">
+            <summary id="handoff-label">All setup-start windows</summary>
+            <ol id="handoff-windows"></ol>
+            <p>Both times are included. Staff must recheck release before offering a slot.</p>
+          </details>
+        </section>

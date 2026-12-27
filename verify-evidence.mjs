@@ -57,10 +57,10 @@ export function verifyInventory(directory, expected, mode) {
 function json(name) { return JSON.parse(readFileSync(join(root, name), 'utf8')); }
 function main() {
   const op = process.argv[2];
-  if (!['toolkit', 'release', 'candidate', 'candidate-v9', 'production-snapshot'].includes(op)) throw new Error('Use node verify-evidence.mjs toolkit|release|candidate|candidate-v9|production-snapshot');
+  if (!['toolkit', 'release', 'candidate', 'candidate-v9', 'candidate-v10', 'candidate-v11', 'production-snapshot'].includes(op)) throw new Error('Use node verify-evidence.mjs toolkit|release|candidate|candidate-v9|candidate-v10|candidate-v11|production-snapshot');
   const report = op === 'toolkit'
     ? verifyInventory(join(root, '.agents', 'skills', 'aws-amplify'), json('SKILL-EVIDENCE.json').fullGitBlobs, 'git-blob')
-    : verifyInventory(op === 'production-snapshot' ? join(root, 'releases', 'v7') : join(root, 'dist'), json(op === 'candidate-v9' ? 'V9-CANDIDATE-EVIDENCE.json' : op === 'candidate' ? 'CANDIDATE-EVIDENCE.json' : 'RELEASE-EVIDENCE.json').filesSha256, 'sha256');
+    : verifyInventory(op === 'production-snapshot' ? join(root, 'releases', 'v7') : join(root, 'dist'), json(op === 'candidate-v11' ? 'V11-CANDIDATE-EVIDENCE.json' : op === 'candidate-v10' ? 'V10-CANDIDATE-EVIDENCE.json' : op === 'candidate-v9' ? 'V9-CANDIDATE-EVIDENCE.json' : op === 'candidate' ? 'CANDIDATE-EVIDENCE.json' : 'RELEASE-EVIDENCE.json').filesSha256, 'sha256');
   console.log(JSON.stringify({ check: op, ...report }, null, 2));
   process.exitCode = report.pass ? 0 : 1;
 }

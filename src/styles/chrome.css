@@ -1,0 +1,15 @@
+/* Quiet instrument chrome, not a sidebar or a second navigation tier. */
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; padding: 18px 0 }
+.identity, .identity strong, .mode, .pair { display: flex; align-items: center }
+.identity { margin-right: auto; gap: 17px; min-width: 0 }
+.identity strong { font: 700 27px/1.05 var(--font-display); letter-spacing: -.045em; gap: 10px; white-space: nowrap }
+.identity svg { color: var(--accent); flex: none }
+h1 { color: var(--text-secondary); font-size: 14px; font-weight: 550; padding-left: 17px; border-left: 1px solid var(--border-subtle) }
+.mode { font: 500 12px/1.35 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); gap: 8px; white-space: nowrap }
+.mode::before { content: ""; width: 8px; height: 8px; border: 1.5px solid var(--text-muted); border-radius: 50% }
+#reset { background: transparent }
+#examples > summary { color: var(--text-primary); padding-inline: 4px }
+#examples[open] { flex: 1 0 100%; order: 1; padding: 8px 0 4px; border-top: 1px solid var(--border-subtle) }
+#examples p { font-size: 14px; color: var(--text-secondary) }
+.scenario-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px }
+

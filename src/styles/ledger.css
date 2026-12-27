@@ -1,0 +1,48 @@
+/* Booking notes and ordered editable ledger, joined by a single visual baseline. */
+.layout {
+  display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr);
+  gap: 32px clamp(22px,3vw,44px); margin-top: 18px; align-items: start;
+}
+.layout section { min-width: 0; border-top: 1px solid var(--border-control); padding-top: 12px }
+.pair { justify-content: space-between; gap: 8px; min-height: var(--touch) }
+.pair h2 { min-width: 0 }
+.pair a, .return { font-size: 13px }
+.pair button { flex: none }
+.hint { margin-top: 8px; max-width: 75ch }
+.window-panel, .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 14px }
+.fields, .window-panel .pair, .window-panel .hint { grid-column: 1/-1 }
+.window-panel .hint { margin-top: 0 }
+.window-panel label { display: block; min-width: 0; font-size: 14px; font-weight: 600; color: var(--text-secondary) }
+.window-panel input, .window-panel select { font-weight: 500; color: var(--text-primary) }
+.window-panel input[type=time], .window-panel input[type=number] { font-family: var(--font-mono) }
+#count { font: 500 12px var(--font-mono); color: var(--text-muted); letter-spacing: 0; margin-left: 5px; white-space: nowrap }
+#add { color: var(--text-primary); background: transparent; border-color: var(--border-interactive) }
+.queue-stats {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  border-block: 1px solid var(--border-subtle);
+  padding-block: 10px; gap: 5px 18px; margin-top: 14px;
+  color: var(--text-secondary); font-size: 13px;
+}
+.queue-stats strong { font: 700 16px/1.4 var(--font-mono); margin-right: 5px; color: var(--text-primary) }
+#queue { color: var(--text-secondary); font-size: 14px }
+.ticket {
+  display: grid; grid-template-columns: minmax(32px,.45fr) minmax(118px,1.15fr) 76px minmax(96px,1.55fr) var(--touch);
+  align-items: center; gap: 6px 10px; padding: 8px 8px 8px 12px;
+  border-bottom: 1px solid var(--border-subtle); color: var(--text-primary);
+}
+.ticket b { font: 600 16px var(--font-mono); overflow-wrap: anywhere }
+.ticket label { display: flex; align-items: center; min-width: 0; gap: 6px; min-height: var(--touch); font-size: 13px; font-weight: 550; cursor: pointer; color: var(--text-secondary) }
+.ticket input[type=number] { margin: 0; width: min(76px,100%); padding-inline: 7px; font-family: var(--font-mono) }
+.ticket input[type=checkbox] { accent-color: var(--accent); width: 19px; min-height: 19px; margin: 0; flex: none; cursor: pointer }
+.ticket span { grid-row: 1; grid-column: 4; min-width: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-size: 13px; font-weight: 550 }
+.ticket button { font-size: 20px; line-height: 1; padding: 0; color: var(--text-secondary); background: transparent; border-color: transparent }
+.ticket.selected { background: var(--surface-active); box-shadow: inset 3px 0 var(--status-ready) }
+.ticket.selected b, .ticket.selected span { color: var(--status-ready); font-weight: 700 }
+.comparison { grid-column: 1/-1 }
+.pin { display: grid; grid-template-columns: 32px minmax(0,1fr); gap: 12px; border-top: 1px solid var(--border-subtle); padding-block: 14px; margin-top: 8px }
+.pin-number { color: var(--accent); font: 600 14px/1.55 var(--font-mono) }
+.pin p { color: var(--text-secondary); margin-top: 4px; font-size: 14px }
+.empty { padding-block: 15px; border-top: 1px solid var(--border-subtle); margin-top: 12px }
+.empty span { font-weight: 700; color: var(--text-primary) }
+footer { margin-top: 28px; padding-block: 16px 24px; border-top: 1px solid var(--border-subtle); text-align: center; font: 500 12px/1.5 var(--font-mono); color: var(--text-muted) }
+

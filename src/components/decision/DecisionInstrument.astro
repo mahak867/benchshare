@@ -1,0 +1,18 @@
+---
+import RehearsalInstrument from "../rehearsal/RehearsalInstrument.astro";
+import ReceiptPanel from "./ReceiptPanel.astro";
+---
+    <section class="result" aria-label="Standby decision">
+      <div class="slip">
+        <div id="summary" aria-live="polite" tabindex="-1">
+          <div class="decision-heading initial-state" data-state="initial">
+            <div class="meta"><span>Local planning desk</span><span class="decision-state">Checks not started</span></div>
+            <h2>Decision not calculated</h2>
+            <p>Controls unlock after the local planner initializes. If this message remains, reload the page.</p>
+          </div>
+          <noscript><p class="capacity-note">JavaScript is required to calculate a decision. No job has been offered.</p></noscript>
+        </div>
+        <RehearsalInstrument />
+      </div>
+      <ReceiptPanel />
+    </section>

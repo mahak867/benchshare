@@ -1,5 +1,9 @@
 # BenchShare | Makerspace standby desk
 
+> **V11 judge-policy candidate (not deployed).** V11 keeps the V10 design and adds an explicit staff-release basis and a read-only comparison between strict ready FIFO, BenchShare oldest feasible, and max-run on the same valid, staff-confirmed window. The production URL and prior demo are still v9/earlier until a separately approved release. See [V11 review and replay](V11-JUDGE-REVIEW.md).
+
+> **V10 Obsidian Workshop design candidate (not deployed).** This review branch introduces the dark decision instrument, static Astro component decomposition and fail-closed initialization. Production and the completed submission demo remain v9. Do not infer a production change from this source branch. See [V10 design review](V10-DESIGN-REVIEW.md) and run `npm run verify:v10` after building.
+
 **[Live demo on AWS Amplify](https://benchshare.amplify.app/)** — fictional, browser-only planning desk. No login required.
 
 **[Earlier demo draft (2:11, unlisted)](https://youtu.be/n6edAx30BSE)** - historical UI with disclosed synthetic narration and fictional cases. Refreshed v9 video is review-only, not yet published.

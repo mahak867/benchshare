@@ -2,16 +2,16 @@
 const by=id=>document.getElementById(id);
 const seed=()=>[{id:1,run:40,ready:true},{id:2,run:15,ready:false},{id:3,run:25,ready:true}];
 let queue=seed(),next=4,snapshot='',decision=null,pins=[];
-let renderedSummary='',renderedStats='';
+let renderedSummary='',renderedStats='',renderedDecisionKey='',renderedPolicyRows='';
 let previousStart=by('start').value;
 const formatPin=(p,i)=>'Comparison '+(i+1)+'\n'+p.snapshot;
 function refreshReceipt(){
   const comparisons=pins.length?'\n\nPinned comparisons (session only):\n'+pins.map(formatPin).join('\n\n'):'';
   by('receipt-text').textContent=decision?snapshot+comparisons:'Correct the booking inputs before saving a decision.';
 }
-function drawPins(){
+function drawPins(newIndex=-1){
   refreshReceipt();
-  by('pins').innerHTML=pins.length?pins.map((p,i)=>'<article class="pin"><span class="pin-number">'+String(i+1).padStart(2,'0')+'</span><div><b>'+p.title+'</b><p>'+p.station+' · '+p.now+'–'+p.end+'</p><p>'+p.detail+'</p></div></article>').join(''):'<p class="empty"><span>No comparison pinned.</span> Pin a decision, then change the booking window to see the difference.</p>';
+  by('pins').innerHTML=pins.length?pins.map((p,i)=>'<article class="pin'+(i===newIndex?' pin-new':'')+'"><span class="pin-number">'+String(i+1).padStart(2,'0')+'</span><div><b>'+p.title+'</b><p>'+p.station+' · '+p.now+'–'+p.end+'</p><p>'+p.detail+'</p></div></article>').join(''):'<p class="empty"><span>No comparison pinned.</span> Pin a decision, then change the booking window to see the difference.</p>';
   by('pin-status').textContent=pins.length ? pins.length+' of 3 pinned · Included in download' : '';
   by('clearPins').disabled=!pins.length;
   by('capture').disabled=!decision||pins.length>=3;
@@ -77,7 +77,7 @@ function configureDelay(fields, result) {
   ruler.setProperty('--change',100*target/result.left+'%');
   ruler.setProperty('--tick',tickStep(result.left));
   ruler.setProperty('--handoffs',windows.flatMap((w,i)=>{
-    const color=w.ticket===null?'#89988e':i===0?'#295c46':i%2?'#327389':'#ac512c';
+    const color=w.ticket===null?'#74847A':i===0?'#D7ED91':i%2?'#9AC9D4':'#F0B384';
     return [color+' '+(100*w.start/result.left)+'%',color+' '+(100*(w.start+w.length)/result.left)+'%'];
   }).join(','));
   function show(){
@@ -95,6 +95,32 @@ function configureDelay(fields, result) {
   jump.onclick=()=>{slider.value=Number(slider.value)?0:target;show()};
   show();
 }
+// A read-only same-window policy comparison using the planner's classified
+// rows. The alternatives cannot change the actual recommendation or receipt.
+function showPolicies(result) {
+  const lens=by('policy-lens'),target=by('policy-rows');
+  const setRows=markup=>{
+    if(markup!==renderedPolicyRows){target.innerHTML=markup;renderedPolicyRows=markup}
+  };
+  if(result.error||result.hold){
+    lens.hidden=true;lens.open=false;setRows('');return;
+  }
+  const ready=result.rows.filter(j=>j.ready===true&&j.reason!=='Check estimate');
+  const feasible=ready.filter(j=>j.reason==='Fits');
+  const strict=ready[0]?.reason==='Fits'?ready[0]:null;
+  const longest=feasible.reduce((best,j)=>!best||j.run>best.run?j:best,null);
+  const options=[
+    ['strict','Strict ready FIFO',strict],
+    ['actual','Oldest feasible (actual)',result.pick],
+    ['max','Max-run',longest]
+  ];
+  setRows(options.map(([key,label,pick])=>{
+    const earlier=pick?ready.slice(0,ready.indexOf(pick)):[];
+    const selected=pick?'T'+pick.id+' / '+pick.run+' min':'No offer / 0 min';
+    return '<tr data-policy="'+key+'"><th scope="row">'+label+'</th><td>'+selected+'</td><td>'+(pick?earlier.length:'&mdash;')+'</td><td>'+(pick?earlier.filter(j=>j.reason==='Fits').length:'&mdash;')+'</td></tr>';
+  }).join(''));
+  lens.hidden=false;
+}
 function update(resetDelay=false,editedTicket=null){
   const priorReason=editedTicket===null?null:by('why'+editedTicket).textContent;
   const fields={};
@@ -106,10 +132,11 @@ function update(resetDelay=false,editedTicket=null){
   const stateLabel=r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate';
   const heading=pick?'Offer ticket <span>T'+pick.id+'</span>':title;
   const timing=pick?'Finish by <strong>'+r.finish+'</strong> including cleanup. Start setup by <strong>'+r.latestSetup+'</strong>.':detail;
+  const authority=r.error||r.hold?'':'<p class="release-authority"><strong>Staff assessment:</strong> '+(fields.release==='cancel'?'Confirmed early release':'Confirmed no-show / grace elapsed')+'</p>';
   let summary='<div class="decision-heading" data-state="'+state+'">'+
     '<div class="meta"><span>'+fields.station+' / '+(r.error?'Check times':r.left+' min left')+'</span>'+
     '<span class="decision-state">'+stateLabel+'</span></div>'+
-    '<h2 aria-label="'+title+'">'+heading+'</h2><p>'+timing+'</p></div>';
+    '<h2 aria-label="'+title+'">'+heading+'</h2><p>'+timing+'</p>'+authority+'</div>';
   if(pick){
     const prior=r.rows.slice(0,r.rows.indexOf(pick));
     const skipped=prior.slice(0,2).map(j=>'<span><b>T'+j.id+'</b> '+j.reason.toLowerCase()+'</span>');
@@ -136,7 +163,14 @@ function update(resetDelay=false,editedTicket=null){
     }
   }
   // Avoid repeating live-region announcements and visual reveals on edits that do not change the decision.
-  if(summary!==renderedSummary){by('summary').innerHTML=summary;renderedSummary=summary;}
+  const decisionKey=state+':'+(pick?.id??'');
+  if(summary!==renderedSummary){
+    const changed=renderedDecisionKey!==''&&decisionKey!==renderedDecisionKey;
+    by('summary').innerHTML=changed?summary.replace('class="decision-heading"','class="decision-heading decision-updated"'):summary;
+    renderedSummary=summary;
+  }
+  renderedDecisionKey=decisionKey;
+  showPolicies(r);
   const fits=r.rows?.filter(j=>j.reason==='Fits').length||0;
   const pending=queue.filter(j=>!j.ready).length;
   const stats='<div><strong>'+queue.length+'</strong><span>Waiting</span></div><div><strong>'+pending+'</strong><span>Need staff checks</span></div><div><strong>'+(r.error?'-':fits)+'</strong><span>Ready and fit by time'+(r.hold?' (on hold)':'')+'</span></div>';
@@ -195,7 +229,7 @@ by('example-fit').onclick=()=>loadExample('fit',true);
 by('example-grace').onclick=()=>loadExample('grace',true);
 by('example-tight').onclick=()=>loadExample('tight',true);
 by('example-handoffs').onclick=()=>loadExample('handoffs',true);
-by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins();if(pins.length===3)by('receipt').focus()}};
+by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins(pins.length-1);if(pins.length===3)by('receipt').focus()}};
 by('clearPins').onclick=()=>{pins=[];drawPins();by(decision?'capture':'comparison-heading').focus()};
 by('reset').onclick=()=>{pins=[];loadExample('fit');drawPins()};
 for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))el.oninput=()=>{
@@ -204,4 +238,25 @@ for(const el of document.querySelectorAll('.window-panel input,.window-panel sel
   if(el.id==='start'&&el.value!==previousStart){previousStart=el.value;by('release').value='pending'}
   if(el.id==='station'){queue.forEach(j=>j.ready=false);by('release').value='pending';draw()}else update()
 };
-draw();drawPins();
+// Unlock native controls only after a successful initial controller render.
+// A startup failure may leave partial DOM writes: turn them back into a neutral desk.
+const startupGates=['examples','reset','desk-actions','window','line','comparison','receipt-preview','policy-lens'];
+try {
+  draw();drawPins();
+  for(const id of startupGates)by(id).inert=false;
+} catch(error) {
+  for(const id of startupGates)by(id).inert=true;
+  decision=null;snapshot='';pins=[];
+  by('delay-tool').hidden=true;
+  by('policy-lens').hidden=true;
+  by('policy-lens').open=false;
+  by('policy-rows').innerHTML='';
+  for(const id of ['early','extend','capture','receipt','add','clearPins'])by(id).disabled=true;
+  by('queue').textContent='Queue unavailable until the local planner initializes.';
+  by('queueStats').textContent='';
+  by('pins').textContent='No comparison available.';
+  by('pin-status').textContent='';
+  by('receipt-text').textContent='Decision not calculated. No job has been offered.';
+  by('summary').innerHTML='<div class="decision-heading initial-state" data-state="initial"><div class="meta"><span>Local planning desk</span><span class="decision-state">Checks not completed</span></div><h2>Decision not calculated</h2><p>The local planner did not initialize. Reload to retry. No job has been offered.</p></div>';
+  throw error;
+}

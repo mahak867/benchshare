@@ -4,6 +4,10 @@
 
 [Open production v9](https://benchshare.amplify.app/) · [MIT source](https://github.com/mahak867/benchshare) · [v9 production manifest](https://github.com/mahak867/benchshare/blob/main/V9-RELEASE-EVIDENCE.json) · [toolkit proof](https://github.com/mahak867/benchshare/blob/main/TOOLKIT-PROOF.md)
 
+## V11 review-only policy comparison
+
+In the local V11 candidate, expand **Compare queue rules (read-only)** on the default example. Strict ready FIFO makes no offer because T1 is overlong; oldest feasible and max-run both choose T3 (25 minutes). Mark T2 ready after the fictional staff checks: actual oldest feasible becomes T2 (15 minutes), max-run stays T3 (25 minutes) and bypasses one earlier feasible ticket. Inspect the current decision receipt. No alternative commits, changes account state, or authorizes a booking. Review one minute earlier; the comparison disappears because the release is not authorized. Reset before replaying the original walkthrough below. This is a single-window comparison, not utilization or long-run fairness evidence. V11 is not the production deployment.
+
 ## See the difference in a suggested 90-second walkthrough
 
 | Action in the fictional desk | Expected result to inspect |

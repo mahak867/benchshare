@@ -1,7 +1,7 @@
-<section id="line" aria-labelledby="line-heading" tabindex="-1">
+<section id="line" inert aria-labelledby="line-heading" tabindex="-1">
   <div class="pair">
     <h2 id="line-heading">Standby line <small id="count"></small></h2>
-    <button id="add">+ Add ticket</button>
+    <button id="add" disabled>+ Add ticket</button>
   </div>
   <p class="hint">The oldest ready job that fits goes first. Mark Ready after checking presence, training, files, materials and station limits.</p>
   <div id="queueStats" class="queue-stats" aria-live="polite"></div>
@@ -9,10 +9,10 @@
   <div id="queue"></div>
   <a class="return" href="#summary">View decision</a>
 </section>
-<section class="comparison" aria-labelledby="comparison-heading">
+<section class="comparison" id="comparison" inert aria-labelledby="comparison-heading">
   <div class="pair">
     <h2 id="comparison-heading" tabindex="-1">Pinned comparisons</h2>
-    <button id="clearPins">Clear</button>
+    <button id="clearPins" disabled>Clear</button>
   </div>
   <p class="hint">Compare up to three decisions on this device. Reset or reload to clear pins. Downloaded files are kept.</p>
   <div id="pins" aria-live="polite"></div>

@@ -1,0 +1,45 @@
+/* Setup-start rehearsal: physically integrated but never the authoritative decision. */
+#delay-tool {
+  min-width: 0; position: relative; padding: clamp(20px,2.4vw,34px);
+  background: var(--surface-raised); color: var(--text-primary);
+  border-inline-start: 1px solid var(--border-control);
+  border-block-start: 2px solid var(--border-subtle);
+}
+#rehearsal { font: 650 18px/1.25 var(--font-display); letter-spacing: -.01em }
+#rehearsal label { cursor: default }
+.delay-line { flex-wrap: wrap }
+#delay-count { color: var(--status-hold); font: 600 13px/1.35 var(--font-mono); white-space: nowrap }
+#delay-cutoff { color: var(--text-primary); font-size: 15px; margin: 16px 0 6px; font-weight: 600; text-wrap: pretty }
+.delay-ruler { position: relative; height: var(--touch); margin-inline: 10px }
+.delay-rail {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to right,var(--border-control) 0 1px,transparent 1px var(--tick)) center/100% 18px no-repeat;
+}
+.delay-rail::before,.delay-rail::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%) }
+.delay-rail::before { inset-inline: 0; height: 7px; background: linear-gradient(to right,var(--handoffs)) }
+.delay-rail::after { left: var(--change); height: 31px; width: 2px; z-index: var(--z-timeline-indicator); background: var(--status-hold) }
+input#delay {
+  appearance: none; position: absolute; inset: 0 auto auto -10px;
+  width: calc(var(--selectable) + 20px); height: var(--touch); padding: 0; margin: 0;
+  border: none; background: transparent; cursor: ew-resize;
+}
+#delay::-webkit-slider-runnable-track { height: 4px; background: transparent }
+#delay::-moz-range-track { height: 4px; background: transparent }
+#delay::-webkit-slider-thumb { appearance: none; margin-top: -12px; width: 20px; height: 28px; border: 2px solid var(--surface-sunken); border-radius: 3px; background: var(--status-ready); box-shadow: 0 0 0 1px var(--text-primary) }
+#delay::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 28px; border: 2px solid var(--surface-sunken); border-radius: 3px; background: var(--status-ready); box-shadow: 0 0 0 1px var(--text-primary) }
+.delay-scale { color: var(--text-muted); font: 500 12px/1.4 var(--font-mono); flex-wrap: wrap }
+.preview { min-height: 65px; gap: 8px 15px; margin-block: 10px }
+.preview p { flex: 1 1 145px; font-size: 14px; min-width: 0 }
+#delay-result { font-weight: 650 }
+#delay-result:empty, #delay-result:not(:empty) + #rehearsal-note { display: none }
+#rehearsal-note { color: var(--text-secondary) }
+#boundary { background: transparent; color: var(--text-primary); border-color: var(--border-interactive); min-width: 116px; max-width: 100% }
+.handoff-detail { border-top: 1px solid var(--border-subtle); margin-top: 12px }
+.handoff-detail summary { justify-content: space-between; width: 100%; text-align: left }
+.handoff-detail ol { list-style: none; margin: 0; padding: 0 }
+.handoff-detail li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border-subtle); font-size: 14px }
+.handoff-detail li span { font: 500 13px var(--font-mono); white-space: nowrap }
+.handoff-detail li strong { text-align: right }
+.handoff-detail p, .hint, .notice, footer, .empty { color: var(--text-secondary); font-size: 14px; line-height: 1.5 }
+.handoff-detail p { margin-top: 8px; font-size: 13px }
+
