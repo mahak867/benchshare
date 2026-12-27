@@ -17,14 +17,14 @@
 
 ## Replay the engineering evidence (v8 review candidate)
 
-From the root of this review branch with Node 24:
+From the project root with Node 24:
 
 ```sh
 node judge-replay.mjs
 node --test judge-replay.test.mjs policy-transfer.test.mjs oracle.test.js benchmark.test.mjs
 ```
 
-Both commands need no npm install, network, AWS credentials, or provider calls. `judge-replay.mjs` generates the comparison report directly from the matcher and fixed synthetic cases. It does not hard-code success counts. Existing `npm test`, `npm run verify:toolkit` and `npm run verify:release` have separate scopes; the last two require the documented local skill/build files.
+Both commands need no npm install, network, AWS credentials, or provider calls. `judge-replay.mjs` generates the comparison report directly from the matcher and fixed synthetic cases. It does not hard-code success counts. Existing `npm test`, `npm run verify:toolkit` and `npm run verify:candidate` have separate scopes; the last two require the documented local skill/build files. The [v7 production inventory](RELEASE-EVIDENCE.json) remains separate from the [v8 candidate inventory](CANDIDATE-EVIDENCE.json).
 
 ### One policy decision, three honest alternatives
 

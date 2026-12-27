@@ -22,6 +22,6 @@ AWS documents [locally installed skills](https://docs.aws.amazon.com/agent-toolk
 
 ## Release verification
 
-The live application is [benchshare.amplify.app](https://benchshare.amplify.app/). `RELEASE-EVIDENCE.json` records the **candidate** build status, archive SHA-256, and exact SHA-256 for each of its four files. On this candidate branch, the manifest does not claim v8 was deployed; production remains v7 until approved. To reproduce locally, run `npm ci`, `npm run build`, then `npm run verify:release`. This verifies local bytes; it is not an AWS-signed attestation of remote deployment contents. The candidate workflow was verified in a local browser, separately from the previously verified public v7.
+The live application is [benchshare.amplify.app](https://benchshare.amplify.app/). `RELEASE-EVIDENCE.json` preserves the **production v7** deployment and inventory. `CANDIDATE-EVIDENCE.json` separately records the undeployed v8 archive and four-file SHA-256 inventory. To reproduce the current candidate locally, run `npm ci`, `npm run build`, then `npm run verify:candidate`. Use `npm run verify:release` only against v7 build files. This verifies local bytes; it is not an AWS-signed attestation of remote deployment contents. The candidate workflow was verified in a local browser, separately from the previously verified public v7.
 
 The tool is planning-only, with anonymous fictional inputs and an independent synthetic correctness benchmark. See the [README](README.md) for tests, limitations, and the video.

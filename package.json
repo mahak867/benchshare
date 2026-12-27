@@ -7,7 +7,8 @@
     "benchmark": "node benchmark.mjs",
     "judge:replay": "node judge-replay.mjs",
     "verify:toolkit": "node verify-evidence.mjs toolkit",
-    "verify:release": "node verify-evidence.mjs release"
+    "verify:release": "node verify-evidence.mjs release",
+    "verify:candidate": "node verify-evidence.mjs candidate"
   },
   "devDependencies": {
     "astro": "7.5.3"

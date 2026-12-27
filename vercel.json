@@ -4,7 +4,8 @@
   "outputDirectory": "dist",
   "git": {
     "deploymentEnabled": {
-      "review/benchshare-v8-judge": false
+      "review/benchshare-v8-judge": false,
+      "main": false
     }
   }
 }

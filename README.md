@@ -4,7 +4,7 @@
 
 **[Earlier demo draft (2:11, unlisted)](https://youtu.be/n6edAx30BSE)** - edited live application captures, disclosed synthetic narration and fictional cases. The new final 2:31 video is review-only and has not been published.
 
-> **v8 release candidate:** This branch includes the tested booking-start reconfirmation and keyboard accessibility improvements. Production remains on v7 until the candidate is approved and deployed. The video illustrates v7 and its original 30 passing test groups.
+> **v8 release candidate:** The current source includes the tested booking-start reconfirmation and keyboard accessibility improvements. The public app remains on production v7; its [recorded source revision](https://github.com/mahak867/benchshare/tree/2365059c4440a6ae6f3f08a493e40761217bcde4) and [production inventory](RELEASE-EVIDENCE.json) are preserved. Merging source does not deploy v8. The video illustrates v7 and its original 30 passing test groups.
 
 ### Candidate safety and accessibility
 
@@ -95,4 +95,4 @@ See [JUDGE-QUICKSTART.md](JUDGE-QUICKSTART.md). Run `node judge-replay.mjs` with
 
 The [AWS Agent Toolkit installation manifest](SKILL-EVIDENCE.json) documents the upstream Amplify skill v3 files, installed manually in the local project. On 26 Dec 2026, all 87 files were verified against the manifest's Git blob SHA-1 values, with no missing or mismatched files. The installed local AWS CLI 2.34.32 does not offer the new `agent-toolkit` or `amplifygen3` command; we used the skill's documented prebuilt/static hosting pattern through the AWS Amplify Gen 3 console. We do not represent manual installation as an official CLI invocation. AWS acceptance of this installation proof is pending.
 
-See [Toolkit proof and applied skill decisions](TOOLKIT-PROOF.md). `npm run verify:toolkit` checks the local installation; `npm run verify:release` compares the documented release's four built files with their SHA-256 inventory. Both are read-only. [Release evidence](RELEASE-EVIDENCE.json) identifies the archived prebuilt artifact and actual observed production deployment separately.
+See [Toolkit proof and applied skill decisions](TOOLKIT-PROOF.md). `npm run verify:toolkit` checks the local installation; `npm run verify:candidate` verifies the four built v8 candidate files against [CANDIDATE-EVIDENCE.json](CANDIDATE-EVIDENCE.json). `npm run verify:release` verifies the documented v7 production artifact inventory in [RELEASE-EVIDENCE.json](RELEASE-EVIDENCE.json); run it only against a v7 build, not the current candidate. All checks are read-only and do not attest remote bytes.

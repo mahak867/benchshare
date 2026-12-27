@@ -1,17 +1,15 @@
 {
-  "release": "v8-candidate",
-  "status": "Local tested release candidate; not deployed",
-  "basedOnCommit": "1ff81ec95565ae577193f458543c24c5362e6488",
+  "release": "v7",
+  "sourceCommit": "2365059c4440a6ae6f3f08a493e40761217bcde4",
   "productionUrl": "https://benchshare.amplify.app/",
-  "productionRelease": "v7",
-  "deploymentId": null,
-  "verificationDate": "2026-12-27",
-  "verificationScope": "Local dist bytes matched the four-file candidate ZIP. Local browser verification passed; the candidate is not yet deployed. Existing production is still v7.",
-  "archiveSha256": "b95ad81ea52ac686566c6827d6e040b47047d806d49b1c4c9cf2f44f6d3f0ab8",
+  "deploymentId": "rc1c818pcb",
+  "verificationDate": "2026-12-26",
+  "verificationScope": "Local dist bytes matched each entry of the archived four-file ZIP; the console deployment was separately observed active and succeeded. This is not a remote attestation.",
+  "archiveSha256": "4421a052839c9139616a470d777b24fef96e893a3b0be5688d4a00d7d59ced89",
   "filesSha256": {
     "desk.css": "406e21f3beeed73ee81f7c6f0aa0a4535ae734530232a12954a4539cc5fbbc80",
-    "desk.js": "ce5b2514dfb109c07f7b780564023abd98a7b266b87061eb58ef5bfd9b60bc41",
-    "index.html": "2f5a46ec4dbe018b6f7dcb27e7364b97aa5b1e3f3834356f5214c3cfd3ab7554",
+    "desk.js": "c13545854bc54ed835403f72dcfb95ade8c85f3855f441285393afd4fda71fef",
+    "index.html": "935c685e75778701e871d7d9023490099ece11f342fa956f0293d8c67931f7bb",
     "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc"
   }
 }
