@@ -1,0 +1,118 @@
+/* BenchShare V10 — Obsidian Workshop. A decision instrument, not a dashboard. */
+:root {
+  color-scheme: dark;
+  --surface-base: #101513;
+  --surface-sunken: #0b100e;
+  --surface-panel: #181e1c;
+  --surface-raised: #202825;
+  --surface-active: #29352f;
+  --surface-glass: rgb(32 40 37 / 92%);
+  --text-primary: #f3f0e6;
+  --text-secondary: #adb9b1;
+  --text-muted: #8c9d91;
+  --accent: #d7ed91;
+  --accent-ink: #141a17;
+  --status-ready: #d7ed91;
+  --status-hold: #f0b384;
+  --status-setup: #9ac9d4;
+  --status-cleanup: #f0b384;
+  --status-unavailable: #a4b2a9;
+  --status-error: #ff9c91;
+  --border-subtle: #36423b;
+  --border-control: #74847a;
+  --border-interactive: #8c9d91;
+  --focus-ring: #d7ed91;
+  --font-display: "Bahnschrift", "Segoe UI Variable Display", system-ui, sans-serif;
+  --font-body: system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --type-caption: .75rem;
+  --type-label: .875rem;
+  --type-body: 1rem;
+  --type-section: clamp(1.125rem, 2vw, 1.5rem);
+  --type-decision: clamp(2.5rem, 5.8vw, 5.5rem);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-control: 4px;
+  --radius-panel: 8px;
+  --touch-target: 44px;
+  --content-max: 1440px;
+  --shadow-raised: 0 8px 24px rgb(0 0 0 / 18%);
+  --shadow-overlay: 0 24px 64px rgb(0 0 0 / 35%);
+  --blur-overlay: 12px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-standard: cubic-bezier(.2, .65, .3, 1);
+  --duration-fast: 120ms;
+  --duration-normal: 220ms;
+  --duration-slow: 360ms;
+  --z-base: 0;
+  --z-content: 1;
+  --z-timeline-indicator: 5;
+  --z-popover: 40;
+  --z-sticky-controls: 20;
+  --z-dialog: 60;
+  --z-status-message: 80;
+  --z-accessibility-skip: 100;
+  --gutter: clamp(16px, 3.65vw, 56px);
+  --pad: clamp(20px, 3vw, 44px);
+  --touch: var(--touch-target);
+}
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font: var(--type-body)/1.5 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, p { margin: 0 }
+h2 { font: 650 var(--type-section)/1.15 var(--font-display); letter-spacing: -.022em }
+main, header { width: min(var(--content-max), calc(100% - var(--gutter) - var(--gutter))); margin-inline: auto }
+input, button, select {
+  min-height: var(--touch);
+  min-width: 0;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+}
+input:not([type=checkbox]), select { display: block; width: 100%; padding: 7px 10px; font-size: 16px; margin-top: 6px }
+button, summary, a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch);
+  font: 600 14px/1.35 var(--font-body);
+  cursor: pointer;
+}
+button { padding: 8px 14px; background: var(--surface-raised) }
+button:disabled { opacity: .44; cursor: default }
+button svg { flex: none; width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+summary { list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after {
+  content: ""; width: 7px; height: 7px; flex: none;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); margin: 0 4px;
+}
+details[open] > summary::after { transform: translateY(2px) rotate(225deg) }
+a { color: var(--text-secondary); text-decoration-thickness: 1px; text-underline-offset: 4px }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip-link { position: absolute; top: 8px; left: 12px; z-index: var(--z-accessibility-skip); transform: translateY(-160%); background: var(--accent); color: var(--accent-ink); padding: 12px 16px }
+.skip-link:focus { transform: none }
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px }
+#summary:focus-visible { outline-offset: -5px }
+[id] { scroll-margin-block: 18px }
+::selection { background: var(--accent); color: var(--accent-ink) }
+

@@ -1,0 +1,22 @@
+/* Action strip and explanatory receipt remain connected to the instrument. */
+.actions, .notes, .quick, .decision-actions { flex-wrap: wrap }
+.actions {
+  gap: 10px; padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.quick, .decision-actions { display: flex; gap: 8px; align-items: center }
+.quick a { padding-inline: 5px }
+#receipt { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700 }
+#pin-status { display: block; text-align: right; color: var(--text-secondary); margin-top: 6px; font-size: 13px }
+#pin-status:empty { display: none }
+.notes { gap: 5px 16px; min-height: 42px; margin-top: 4px }
+.notice strong { font-weight: 650; color: var(--text-primary) }
+.receipt-preview summary { color: var(--text-secondary); white-space: normal }
+.receipt-preview[open] { width: 100%; min-width: 0 }
+.receipt-preview pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto;
+  background: var(--surface-sunken); color: var(--text-primary);
+  padding: 16px; margin: 0; font: 14px/1.55 var(--font-mono);
+  border: 1px solid var(--border-subtle);
+}
+

@@ -1,0 +1,71 @@
+/* One physical decision instrument. Rehearsal uses a secondary graphite surface. */
+.slip {
+  display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr);
+  gap: 0; align-items: stretch; min-height: 302px;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-raised);
+}
+.slip:has(#delay-tool[hidden]) { grid-template-columns: minmax(0, 1fr) }
+#summary {
+  position: relative; min-width: 0; padding: var(--pad);
+  display: flex; flex-direction: column; justify-content: center;
+  border-block-start: 2px solid var(--border-control);
+}
+#summary:has([data-state=ready]) { border-block-start-color: var(--status-ready) }
+#summary:has([data-state=hold]) { border-block-start-color: var(--status-hold) }
+#summary:has([data-state=error]) { border-block-start-color: var(--status-error) }
+.meta, .scale, .delay-line, .delay-scale, .actions, .notes {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.meta { flex-wrap: wrap; font: 500 12px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary) }
+.decision-state {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--status-unavailable); letter-spacing: .035em;
+}
+.decision-state::before { content: ""; width: 7px; height: 7px; background: currentColor; flex: none }
+[data-state=ready] .decision-state, .decision-heading h2 span { color: var(--status-ready) }
+[data-state=hold] .decision-state { color: var(--status-hold) }
+[data-state=error] .decision-state { color: var(--status-error) }
+.decision-heading h2 {
+  font: 680 var(--type-decision)/1.03 var(--font-display);
+  letter-spacing: -.048em;
+  margin: 18px 0 12px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.decision-heading p { color: var(--text-secondary); font-size: 16px; max-width: 65ch; text-wrap: pretty }
+.decision-heading strong { color: var(--text-primary); font-weight: 700; white-space: nowrap }
+.reason { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--text-muted); margin-top: 12px }
+.reason span { color: var(--text-secondary) }
+.reason b { color: var(--text-primary); font: 700 14px var(--font-mono); margin-right: 3px }
+.capacity-note { color: var(--status-hold); margin-top: 12px }
+.initial-state { color: var(--text-secondary); min-height: 12rem; display: grid; align-content: center; gap: 10px }
+.initial-state h2 { font: 650 clamp(2rem,4vw,3.75rem)/1.05 var(--font-display); color: var(--text-primary) }
+.timeline { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border-subtle) }
+.scale { font-size: 13px; color: var(--text-secondary) }
+.scale span:nth-child(2) { text-align: center }
+.scale span:last-child { text-align: right }
+.scale time { color: var(--text-primary); font: 650 16px/1.3 var(--font-mono) }
+.bar, .legend {
+  --setup: var(--status-setup);
+  --clean: var(--status-cleanup);
+  --spare: repeating-linear-gradient(125deg, #526057 0 2px, #303b34 2px 7px);
+}
+.bar { position: relative; display: flex; height: 34px; margin: 10px 0 12px; outline: 1px solid var(--border-control); outline-offset: -1px }
+.bar div { min-width: 0; background: var(--setup) }
+.bar div:nth-child(2) { background: var(--status-ready) }
+.bar div:nth-child(3) { background: var(--clean) }
+.bar div:last-child { background: var(--spare) }
+.bar::before, .bar::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: 11px; pointer-events: none;
+  background: repeating-linear-gradient(to right, #101513 0 2px, transparent 2px var(--step));
+}
+.bar::after { height: 5px; background: repeating-linear-gradient(to right, #101513ad 0 1px, transparent 1px calc(var(--step) / 5)) }
+.legend { display: flex; align-items: center; gap: 7px clamp(14px, 2vw, 28px); flex-wrap: wrap; color: var(--text-secondary); font-size: 13px }
+.legend span { display: flex; align-items: center; gap: 7px }
+.legend span::before { content: ""; width: 10px; height: 10px; background: var(--setup) }
+.legend span:nth-child(2)::before { background: var(--status-ready) }
+.legend span:nth-child(3)::before { background: var(--clean) }
+.legend span:last-child::before { background: var(--spare); outline: 1px solid var(--border-interactive) }
+

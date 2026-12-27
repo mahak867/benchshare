@@ -1,0 +1,138 @@
+/* Narrower desktop: preserve both instruments but give the actual decision priority. */
+@media (max-width: 1160px) {
+  :root { --pad: 26px }
+  .slip { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) }
+  #delay-tool { padding: 24px 20px }
+  .ticket { grid-template-columns: minmax(32px,.5fr) minmax(118px,1.05fr) 76px var(--touch); gap: 5px 6px; padding-inline: 10px 4px }
+  .ticket span { grid-column: 2/-1; grid-row: 2 }
+  .window-panel { grid-template-columns: minmax(0,1fr) }
+}
+@media (max-width: 1023px) {
+  :root { --gutter: clamp(16px,3.25vw,32px); --pad: 24px }
+  header { gap: 8px 16px }
+  .identity { gap: 11px }
+  h1 { padding-left: 12px }
+  .mode { font-size: 11px }
+  .slip { grid-template-columns: minmax(0,1fr) }
+  #delay-tool { border-inline-start: 0; border-block-start: 1px solid var(--border-control); padding: 20px var(--pad) }
+  .decision-heading h2 { font-size: clamp(42px, 6.5vw, 68px) }
+  .layout { gap: 24px 22px }
+  .actions { gap: 8px }
+  .actions button, .actions a { font-size: 13px }
+  .decision-actions, .quick { gap: 7px }
+  .preview { min-height: var(--touch) }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0,1fr) }
+  .window-panel { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .fields { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .ticket { grid-template-columns: minmax(36px,.6fr) minmax(124px,1fr) 80px minmax(98px,1.5fr) var(--touch); gap: 6px 10px }
+  .ticket span { grid-column: 4; grid-row: 1 }
+  .quick, .decision-actions { flex: 1 1 100% }
+  .identity strong { font-size: 24px }
+}
+@media (max-width: 767px) {
+  :root { --gutter: 16px; --pad: 20px }
+  header { padding: 12px 0; gap: 6px 14px; flex-wrap: wrap }
+  .identity { flex: 1 1 60% }
+  .mode { margin-left: auto }
+  #examples { flex: 1 0 55% }
+  #reset { margin-left: auto }
+  #examples[open] { flex-basis: 100% }
+  .actions { display: block; padding: 9px 0 }
+  .quick, .decision-actions { gap: 8px }
+  .decision-actions { margin-top: 8px }
+  .notes { margin-top: 8px; align-items: start }
+  .slip { min-height: 0 }
+  .meta { letter-spacing: .025em; font-size: 12px }
+  .ticket { grid-template-columns: minmax(35px,.45fr) minmax(116px,1fr) 76px var(--touch); gap: 5px 7px }
+  .ticket span { grid-column: 2/-1; grid-row: 2 }
+}
+@media (max-width: 600px) {
+  :root { --gutter: 14px; --pad: 18px }
+  header { display: grid; grid-template-columns: minmax(0,1fr) auto; padding: 10px 0; gap: 8px 10px }
+  .identity { grid-column: 1; grid-row: 1; display: block; margin-right: 0 }
+  .identity strong { gap: 7px; font-size: 21px }
+  .identity svg { width: 28px; height: 25px }
+  h1 { border: 0; padding-left: 35px; font-size: 12px; white-space: nowrap }
+  .mode { grid-column: 2; grid-row: 1; justify-self: end; font-size: 10px; gap: 5px }
+  .mode::before { width: 6px; height: 6px }
+  #examples { grid-column: 1; grid-row: 2; min-width: 0 }
+  #reset { grid-column: 2; grid-row: 2; justify-self: end }
+  #examples[open] { grid-column: 1/-1; grid-row: 3 }
+  .scenario-actions, .quick, .decision-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px }
+  .actions button, .scenario-actions button { padding: 8px 6px; font-size: 13px; text-wrap: balance }
+  .quick a { padding: 4px 0 }
+  .decision-actions button svg { display: none }
+  .decision-heading h2 { font-size: clamp(36px,8.7vw,48px); margin: 12px 0 9px }
+  .decision-heading p, .reason { font-size: 14px }
+  .timeline { margin-top: 20px; padding-top: 13px }
+  .scale { font-size: 12px; gap: 5px }
+  .scale span:first-child time, .scale span:last-child time { display: block }
+  .scale span:first-child, .scale span:last-child { flex: none }
+  .scale time { font-size: 14px }
+  .bar { height: 28px }
+  .legend { gap: 6px 12px; font-size: 12px }
+  .legend span { gap: 5px }
+  #delay-tool { padding: 18px var(--pad) }
+  #rehearsal { font-size: 17px }
+  #delay-count { font-size: 12px }
+  #delay-cutoff, .preview p, .hint, .notice { font-size: 13px }
+  #delay-cutoff { margin-top: 12px }
+  .preview { gap: 8px 10px; min-height: 56px }
+  .preview p { flex-basis: 125px }
+  #boundary { min-width: 106px; font-size: 13px; padding-inline: 8px }
+  .layout { margin-top: 10px }
+  .window-panel { grid-template-columns: minmax(0,1fr) }
+  .fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 10px }
+  .window-panel label { font-size: 13px }
+  .window-panel input { padding-inline: 6px }
+  .pair button { font-size: 13px; padding-inline: 8px }
+  .ticket { grid-template-columns: minmax(30px,.4fr) minmax(74px,1fr) 72px var(--touch); gap: 5px; padding-inline: 8px 2px }
+  .ticket label:first-of-type { display: block; font-size: 12px }
+  .ticket input[type=number] { margin-top: 4px; width: min(76px,100%) }
+  .ticket b { font-size: 15px }
+}
+@media (max-width: 480px) {
+  :root { --gutter: 12px; --pad: 16px }
+  .legend { display: grid; grid-template-columns: 1fr 1fr }
+  .reason { display: block }
+  .reason span { display: inline-block; margin-right: 9px }
+  .reason span:first-of-type { margin-left: 6px }
+  .handoff-detail li { font-size: 13px }
+  .handoff-detail li span { font-size: 12px }
+  .decision-heading h2 { font-size: clamp(32px,8.7vw,40px) }
+  .meta { font-size: 11px; gap: 4px 8px }
+  .notes { display: block }
+  .receipt-preview { min-width: 0 }
+}
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled), #add:hover:not(:disabled), #reset:hover:not(:disabled), #boundary:hover:not(:disabled) {
+    background: var(--surface-active); border-color: var(--border-interactive);
+  }
+  #receipt:hover:not(:disabled) { background: #e4f4b2; border-color: #e4f4b2 }
+  .ticket button:hover:not(:disabled) { color: var(--status-error); border-color: transparent }
+  summary:hover, a:hover { color: var(--text-primary) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: transform var(--duration-fast) var(--ease-out) }
+  button:active:not(:disabled) { transform: scale(.985) }
+  #summary .decision-updated, #summary.decision-updated .decision-heading { animation: decision-accent 160ms var(--ease-out) both }
+  .pin.pin-new { animation: pin-reveal 200ms var(--ease-out) both }
+  .receipt-preview[open] pre { animation: receipt-reveal 160ms var(--ease-out) both }
+}
+@keyframes decision-accent { from { transform: translateY(4px); opacity: .7 } to { transform: translateY(0); opacity: 1 } }
+@keyframes pin-reveal { from { transform: translateY(6px); opacity: .55 } to { transform: translateY(0); opacity: 1 } }
+@keyframes receipt-reveal { from { opacity: .4 } to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+@media (forced-colors: active) {
+  .bar div, .legend span::before, .delay-rail { outline: 1px solid CanvasText }
+  .delay-rail::before { background: CanvasText }
+  .delay-rail::after { background: Highlight }
+  #delay::-webkit-slider-thumb { border: 2px solid ButtonText }
+  #delay::-moz-range-thumb { border: 2px solid ButtonText }
+  .ticket.selected { outline: 2px solid Highlight }
+  :focus-visible { outline-color: Highlight }
+}

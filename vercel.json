@@ -8,7 +8,8 @@
       "main": false,
       "review/benchshare-pinned-evidence": false,
       "review/benchshare-v9-design": false,
-      "review/benchshare-v9-release-proof": false
+      "review/benchshare-v9-release-proof": false,
+      "review/benchshare-v10-obsidian": false
     }
   }
 }

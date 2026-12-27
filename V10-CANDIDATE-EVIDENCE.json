@@ -1,0 +1,51 @@
+{
+  "release": "v10-candidate",
+  "status": "Local review candidate; not deployed",
+  "productionRelease": "v9",
+  "productionDeploymentId": "3hg22hybh1",
+  "deploymentId": null,
+  "baseCommit": "7602b990715d7ccfd3378abbe8762301fef49b65",
+  "filesSha256": {
+    "desk.css": "6f25a22bb8177e8dc3e354a7b9a2393637cf9962f2ac8b9c37ec963e1dd328a0",
+    "desk.js": "9c35375eb1456b08b4eabf63c47a1eb6833b16fa5760e03db1c95da3eba23163",
+    "index.html": "8305f8511fcf1d1f1fa5835f326c6ff830305f2f35233ff510c457b75ac64e2f",
+    "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc"
+  },
+  "archive": {
+    "name": "BenchShare-Amplify-v10-candidate.zip",
+    "sha256": "04cb47bf79d22a86917c86c10cdf541061849f9d4210714a5485cccbb2d14d3a",
+    "bytes": 15810
+  },
+  "rawBytes": 50183,
+  "gzipBytes": 15497,
+  "gzipMethod": "Per-file Node default compression lengths",
+  "testCount": 62,
+  "qualityGates": 7,
+  "toolkitFilesVerified": 101,
+  "browserQA": {
+    "requestedViewportWidths": [
+      320,
+      390,
+      768,
+      901,
+      1024,
+      1440,
+      1920
+    ],
+    "outcomes": [
+      "Observed no horizontal document overflow at seven viewport widths prior to narrow header fix; corrected layout visually confirmed at 320 and 390 and no overflow at 320 and 1440",
+      "Default T3 with setup cutoff and cleanup",
+      "Hypothetical no-fit and alternative handoff do not change actual decision",
+      "Extended hard stop selects T1",
+      "Before grace cutoff and awaiting confirmation safely hold",
+      "Invalid grace blocks pin and receipt download",
+      "Four staged handoffs and textual receipt",
+      "No captured browser warnings or errors"
+    ],
+    "limitations": [
+      "No real pilot",
+      "No measured field Web Vitals",
+      "No full WCAG certification"
+    ]
+  }
+}

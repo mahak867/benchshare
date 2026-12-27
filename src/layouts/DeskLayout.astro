@@ -1,3 +1,7 @@
+---
+import DeskHeader from "../components/chrome/DeskHeader.astro";
+import DecisionInstrument from "../components/decision/DecisionInstrument.astro";
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,94 +9,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>BenchShare · Standby desk</title>
-  <link is:inline rel="stylesheet" href="desk.css?v=9">
-  <script is:inline defer src="match.js?v=9"></script>
-  <script is:inline defer src="desk.js?v=9"></script>
+  <link is:inline rel="stylesheet" href="desk.css?v=10">
+  <script is:inline defer src="match.js?v=10"></script>
+  <script is:inline defer src="desk.js?v=10"></script>
 </head>
 <body>
   <a class="skip-link" href="#desk-main">Skip to standby desk</a>
-  <header>
-    <div class="identity">
-      <strong>
-        <svg aria-hidden="true" width="39" height="34" viewBox="0 0 39 34" fill="currentColor">
-          <path d="M5 3h30v5H5zM1 10h37v6H1zM6 18h7l-3 13H3zm20 0h7l3 13h-7zM13 23h13v4H13z"/>
-        </svg>
-        BenchShare
-      </strong>
-      <h1>Standby desk</h1>
-    </div>
-    <span class="mode">Local simulation</span>
-    <details id="examples">
-      <summary id="examples-toggle">Load an example</summary>
-      <p>Fictional examples replace your edits and keep pinned decisions.</p>
-      <div class="scenario-actions">
-        <button id="example-fit">First fit</button>
-        <button id="example-grace">Grace period</button>
-        <button id="example-tight">No workable gap</button>
-        <button id="example-handoffs">Staged handoffs</button>
-      </div>
-    </details>
-    <button id="reset">
-      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 .8 6"/></svg>
-      Reset demo
-    </button>
-  </header>
+  <DeskHeader />
   <main id="desk-main" tabindex="-1">
-    <section class="result" aria-label="Standby decision">
-      <div class="slip">
-        <div id="summary" aria-live="polite" tabindex="-1"></div>
-        <section id="delay-tool" aria-labelledby="rehearsal" hidden>
-          <div class="delay-line">
-            <h2 id="rehearsal"><label for="delay">Setup-start rehearsal</label></h2>
-            <span id="delay-count" aria-hidden="true"></span>
-          </div>
-          <p id="delay-cutoff"></p>
-          <div id="delay-controls">
-            <div class="delay-ruler" id="delay-ruler">
-              <div class="delay-rail" aria-hidden="true"></div>
-              <input type="range" id="delay" min="0" step="1" aria-describedby="delay-cutoff rehearsal-note"/>
-            </div>
-            <div class="delay-scale" aria-hidden="true"><span id="delay-start"></span><span id="delay-end"></span></div>
-            <div class="delay-line preview">
-              <p id="delay-result" role="status"></p>
-              <p id="rehearsal-note">Test a later start. The decision and receipt stay unchanged.</p>
-              <button id="boundary" type="button">Test cutoff</button>
-            </div>
-          </div>
-          <details id="handoff-detail" class="handoff-detail">
-            <summary id="handoff-label">All setup-start windows</summary>
-            <ol id="handoff-windows"></ol>
-            <p>Both times are included. Staff must recheck release before offering a slot.</p>
-          </details>
-        </section>
-      </div>
-      <div class="actions">
-        <div class="quick">
-          <button id="early">Review 1 min earlier</button>
-          <button id="extend">Hard stop +5 min (demo)</button>
-          <a href="#window">Edit booking</a>
-          <a href="#line">View line</a>
-        </div>
-        <div class="decision-actions">
-          <button id="capture">
-            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m10 2 8 8m-7-7L6 7l-3 1 9 9 1-3 4-5M7.5 12.5 2 18"/></svg>
-            Pin comparison
-          </button>
-          <button id="receipt">
-            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
-            Download decision
-          </button>
-        </div>
-      </div>
-      <span id="pin-status" role="status"></span>
-      <div class="notes">
-        <p class="notice"><strong>Planning only.</strong> Staff must verify release and the hard stop. No booking is made.</p>
-        <details class="receipt-preview">
-          <summary>View receipt text</summary>
-          <pre id="receipt-text" tabindex="0"></pre>
-        </details>
-      </div>
-    </section>
+    <DecisionInstrument />
     <div class="layout"><slot /></div>
     <footer>Fictional tickets · Local time snapshot · Reloading clears edits</footer>
   </main>
