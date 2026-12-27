@@ -1,0 +1,169 @@
+'use strict';
+const by=id=>document.getElementById(id);
+const seed=()=>[{id:1,run:40,ready:true},{id:2,run:15,ready:false},{id:3,run:25,ready:true}];
+let queue=seed(),next=4,snapshot='',decision=null,pins=[];
+let renderedSummary='',renderedStats='';
+const formatPin=(p,i)=>'Comparison '+(i+1)+'\n'+p.snapshot;
+function refreshReceipt(){
+  const comparisons=pins.length?'\n\nPinned comparisons (session only):\n'+pins.map(formatPin).join('\n\n'):'';
+  by('receipt-text').textContent=decision?snapshot+comparisons:'Correct the booking inputs before saving a decision.';
+}
+function drawPins(){
+  refreshReceipt();
+  by('pins').innerHTML=pins.length?pins.map((p,i)=>'<article class="pin"><span class="pin-number">'+String(i+1).padStart(2,'0')+'</span><div><b>'+p.title+'</b><p>'+p.station+' · '+p.now+'–'+p.end+'</p><p>'+p.detail+'</p></div></article>').join(''):'<p class="empty"><span>No comparison pinned.</span> Pin a decision, then change the booking window to see the difference.</p>';
+  by('pin-status').textContent=pins.length ? pins.length+' of 3 pinned · Included in download' : '';
+  by('clearPins').disabled=!pins.length;
+  by('capture').disabled=!decision||pins.length>=3;
+}
+function draw(){
+  by('queue').replaceChildren();
+  for(const job of queue){
+    const row=document.createElement('div');
+    row.className='ticket';
+    row.innerHTML='<b>T'+job.id+'</b><label>Run (min)<input type="number" min="1" max="1440" value="'+job.run+'" aria-label="Ticket '+job.id+' run minutes"></label><label><input type="checkbox" '+(job.ready?'checked':'')+' aria-label="Ticket '+job.id+' ready"> Ready</label><button aria-label="Remove ticket '+job.id+'">×</button><span id="why'+job.id+'"></span>';
+    const [duration,ready]=row.querySelectorAll('input');
+    duration.oninput=()=>{job.run=duration.valueAsNumber;update()};
+    ready.onchange=()=>{job.ready=ready.checked;update()};
+    row.querySelector('button').onclick=()=>{queue=queue.filter(j=>j!==job);draw();by('add').focus()};
+    by('queue').append(row);
+  }
+  by('count').textContent=queue.length+' / 50';
+  if(!queue.length)by('queue').textContent='No tickets yet. Add one to check a job.';
+  by('add').disabled=queue.length>=50;
+  update(true);
+}
+function configureDelay(fields, result) {
+  const slider=by('delay'), jump=by('boundary'), status=by('delay-result');
+  const count=by('delay-count'), cutoff=by('delay-cutoff');
+  const setStatus=message=>{if(status.textContent!==message)status.textContent=message};
+  by('delay-tool').hidden=!result.pick;
+  by('delay-controls').hidden=!result.pick || result.left<2;
+  slider.oninput=jump.onclick=null;
+  slider.value=0;
+  slider.removeAttribute('aria-valuetext');
+  count.textContent='';
+  setStatus('');
+  by('handoff-detail').hidden=!result.pick;
+  by('handoff-windows').innerHTML='';
+  if(!result.pick){cutoff.textContent='';return;}
+  const windows=handoffWindows(fields,queue);
+  by('handoff-label').textContent='All setup-start windows ('+windows.length+')';
+  by('handoff-windows').innerHTML=windows.map(w=>'<li><span>'+w.from+(w.through===w.from?'':'–'+w.through)+'</span><strong>'+(w.ticket===null?'No ready fit':'Ticket T'+w.ticket)+'</strong></li>').join('');
+
+  const change=result.available-result.pick.run+1;
+  const target=Math.min(change,result.left-1);
+  const canTestExpiry=change<result.left;
+  const handoff=canTestExpiry?delayPreview(fields,queue,target):null;
+  const next=handoff?(handoff.ticket===null?'No fit':'T'+handoff.ticket)+' from '+handoff.now:'Last valid minute before '+fields.end;
+  cutoff.textContent='T'+result.pick.id+' through '+result.latestSetup+' · '+next;
+  if(by('delay-controls').hidden)return;
+
+  slider.max=result.left-1;
+  by('delay-start').textContent=fields.now+' review';
+  by('delay-end').textContent=fields.end+' hard stop';
+  const ruler=by('delay-ruler').style;
+  ruler.setProperty('--selectable',100*(result.left-1)/result.left+'%');
+  ruler.setProperty('--change',100*target/result.left+'%');
+  ruler.setProperty('--tick',100*(result.left>180?30:result.left>60?10:5)/result.left+'%');
+  ruler.setProperty('--handoffs',windows.flatMap((w,i)=>{
+    const color=w.ticket===null?'#91a899':i===0?'#c6dc90':i%2?'#8ebcc4':'#edb77e';
+    return [color+' '+(100*w.start/result.left)+'%',color+' '+(100*(w.start+w.length)/result.left)+'%'];
+  }).join(','));
+  function show(){
+    const delay=Number(slider.value);
+    const preview=delayPreview(fields,queue,delay);
+    if(!preview)return;
+    count.textContent=preview.now+' · +'+delay+' min';
+    slider.setAttribute('aria-valuetext',preview.now+', '+delay+' minute'+(delay===1?'':'s')+' after review');
+    const outcome=preview.ticket===null?'No ready ticket fits.':'T'+preview.ticket+' fits. Cleanup ends at '+preview.finish+'.';
+    const atLastValid=!canTestExpiry&&delay===target;
+    setStatus(delay?'At '+preview.now+' · '+outcome+(atLastValid?' The next minute is the hard stop.':''):'');
+    jump.textContent=delay?'Clear delay':canTestExpiry?'Test +'+change+' min':'Last valid minute';
+  }
+  slider.oninput=show;
+  jump.onclick=()=>{slider.value=Number(slider.value)?0:target;show()};
+  show();
+}
+function update(resetDelay=false){
+  const fields={};
+  for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))fields[el.id]=el.type==='number'?el.valueAsNumber:el.value;
+  const r=plan(fields,queue), pick=r.pick;
+  let title=r.error?'Review inputs':r.hold?'Slot on hold':pick?'Offer ticket T'+pick.id:'No ready job fits';
+  const detail=r.error||r.hold||(pick?'Finish by '+r.finish+' including cleanup. '+(r.available-pick.run)+' min spare. Start setup by '+r.latestSetup+'.':'Keep the line in order. Recheck the hard stop and readiness.');
+  const state=r.error?'error':r.hold?'hold':pick?'ready':'empty';
+  let summary='<div class="decision-heading" data-state="'+state+'"><div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><div class="decision-state">'+(r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate')+'</div><h2>'+title+'</h2><p>'+detail+'</p></div>';
+  if(pick){
+    const prior=r.rows.slice(0,r.rows.indexOf(pick));
+    const skipped=prior.slice(0,2).map(j=>'T'+j.id+' · '+j.reason.toLowerCase());
+    if(prior.length>2)skipped.push('+'+(prior.length-2)+' earlier tickets');
+    summary+='<p class="reason">'+(prior.length?'Still in line — '+skipped.join(' / '):'First in line and ready.')+'</p>';
+  }
+  by('early').disabled=!(minute(fields.now)>minute(fields.start));
+  by('extend').disabled=!(minute(fields.end)<=1434);
+  if(!r.error){
+    const parts=[['Setup',fields.setup],['Run',pick?.run||0],['Cleanup',fields.clean],['Spare',Math.max(0,r.available-(pick?.run||0))]];
+    if(r.available<0&&!r.hold)summary+='<p class="capacity-note">Setup and cleanup exceed this gap by '+(-r.available)+' min.</p>';
+    if(r.available>=0&&!r.hold){
+      const used=fields.setup+fields.clean+(pick?.run||0);
+      summary+='<div class="timeline"><div class="scale"><time>'+fields.now+'</time><span>'+r.available+' min run capacity</span><time>'+fields.end+'</time></div><div class="bar" style="--step:'+(100*(r.left>180?30:r.left>60?10:5)/r.left)+'%" aria-hidden="true">'+parts.map(([label,n])=>'<div title="'+label+': '+n+' min" style="flex:'+n+'"></div>').join('')+'</div><p class="legend">'+parts.map(([t,n])=>'<span>'+t+' '+n+'m</span>').join('')+'</p><p class="capacity-note">'+(pick?used+' of '+r.left+' min planned · '+(r.left-used)+' min buffer':r.available+' min available for a ready job after setup and cleanup')+'</p></div>';
+    }
+  }
+  // Avoid repeating live-region announcements and visual reveals on edits that do not change the decision.
+  if(summary!==renderedSummary){by('summary').innerHTML=summary;renderedSummary=summary;}
+  const fits=r.rows?.filter(j=>j.reason==='Fits').length||0;
+  const pending=queue.filter(j=>!j.ready).length;
+  const stats='<div><strong>'+queue.length+'</strong><span>Waiting</span></div><div><strong>'+pending+'</strong><span>Need staff checks</span></div><div><strong>'+(r.error?'-':fits)+'</strong><span>Ready and fit by time'+(r.hold?' (on hold)':'')+'</span></div>';
+  if(stats!==renderedStats){by('queueStats').innerHTML=stats;renderedStats=stats;}
+  const notes=queue.map((j,i)=>{
+    const status=by('why'+j.id);
+    const reason=r.rows?.[i].reason;
+    if(r.error)status.textContent='Check inputs';
+    else if(r.hold)status.textContent='On hold · '+(reason==='Fits'?'Fits by time':reason);
+    else if(pick?.id===j.id)status.textContent='First fit';
+    else status.textContent=reason==='Fits'?'Fits · position '+(i+1):reason;
+    status.parentElement.classList.toggle('selected',pick?.id===j.id);
+    return 'T'+j.id+' / '+(j.run||'?')+' min / '+status.textContent;
+  });
+  by('receipt').disabled=!!r.error;
+  const nextSnapshot=['BenchShare | Planning only. Verify with staff. No booking made.',...Object.entries(fields).map(([k,v])=>k+' = '+v),title,detail,...notes].join('\n');
+  if(resetDelay||nextSnapshot!==snapshot)configureDelay(fields,r);
+  snapshot=nextSnapshot;
+  decision=r.error?null:{station:fields.station,now:fields.now,end:fields.end,title,detail,snapshot};
+  refreshReceipt();
+  by('capture').disabled=!decision||pins.length>=3;
+}
+by('receipt').onclick=()=>{
+  if(!decision)return;
+  const a=document.createElement('a');
+  a.download='benchshare-decision.txt';
+  a.href=URL.createObjectURL(new Blob([by('receipt-text').textContent],{type:'text/plain'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+by('add').onclick=()=>{queue.push({id:next++,run:15,ready:false});draw();by('queue').lastChild.querySelector('input').focus()};
+by('early').onclick=()=>{by('now').value=clock(minute(by('now').value)-1);update()};
+by('extend').onclick=()=>{by('end').value=clock(minute(by('end').value)+5);update()};
+function loadExample(kind){
+  by('examples').open=false;
+  for(const el of document.querySelectorAll('.fields input'))el.value=el.defaultValue;
+  by('station').selectedIndex=0;by('release').selectedIndex=1;
+  if(kind==='grace')by('now').value='14:14';
+  if(kind==='tight')by('end').value='14:22';
+  queue=seed();next=4;
+  if(kind==='handoffs'){
+    by('end').value='15:05';
+    queue=[{id:1,run:40,ready:true},{id:2,run:25,ready:true},{id:3,run:10,ready:true}];
+    by('handoff-detail').open=true;
+  }else by('handoff-detail').open=false;
+  draw();
+}
+by('example-fit').onclick=()=>loadExample('fit');
+by('example-grace').onclick=()=>loadExample('grace');
+by('example-tight').onclick=()=>loadExample('tight');
+by('example-handoffs').onclick=()=>loadExample('handoffs');
+by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins()}};
+by('clearPins').onclick=()=>{pins=[];drawPins()};
+by('reset').onclick=()=>{pins=[];loadExample('fit');drawPins()};
+for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))el.oninput=()=>{
+  if(el.id==='station'){queue.forEach(j=>j.ready=false);by('release').value='pending';draw()}else update()
+};
+draw();drawPins();
