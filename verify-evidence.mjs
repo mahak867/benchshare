@@ -57,10 +57,10 @@ export function verifyInventory(directory, expected, mode) {
 function json(name) { return JSON.parse(readFileSync(join(root, name), 'utf8')); }
 function main() {
   const op = process.argv[2];
-  if (!['toolkit', 'release'].includes(op)) throw new Error('Use node verify-evidence.mjs toolkit|release');
+  if (!['toolkit', 'release', 'candidate'].includes(op)) throw new Error('Use node verify-evidence.mjs toolkit|release|candidate');
   const report = op === 'toolkit'
     ? verifyInventory(join(root, '.agents', 'skills', 'aws-amplify'), json('SKILL-EVIDENCE.json').gitBlobs, 'git-blob')
-    : verifyInventory(join(root, 'dist'), json('RELEASE-EVIDENCE.json').filesSha256, 'sha256');
+    : verifyInventory(join(root, 'dist'), json(op === 'candidate' ? 'CANDIDATE-EVIDENCE.json' : 'RELEASE-EVIDENCE.json').filesSha256, 'sha256');
   console.log(JSON.stringify({ check: op, ...report }, null, 2));
   process.exitCode = report.pass ? 0 : 1;
 }

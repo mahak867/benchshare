@@ -9,7 +9,7 @@ function plan({start,now,end,grace,setup,clean,release},queue) {
   const a=minute(start), b=minute(now), c=minute(end);
   const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
   if(!(a<=b&&b<c)||![grace,setup,clean].every(n=>valid(n,0,120)))
-    return {error:'Check the same-day times and allowances. Review at or after start and before hard stop. Use 0-120 whole minutes.'};
+    return {error:'Check the same-day times and allowances. Review at or after start and before hard stop. Use 0–120 whole minutes.'};
   const left=c-b, available=left-setup-clean;
   const hold=release==='cancel'?'' : release!=='absent' ? 'Wait for staff to confirm release.' :
     a+grace>=c?'Grace period covers the remaining slot.' :

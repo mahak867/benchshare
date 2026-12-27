@@ -3,10 +3,12 @@
   "private": true,
   "scripts": {
     "build": "node build-astro.mjs",
-    "test": "node check-source.mjs && node --test match.test.js desk.test.js pilot.test.js oracle.test.js benchmark.test.mjs evidence.test.mjs",
+    "test": "node check-source.mjs && node --test match.test.js desk.test.js pilot.test.js oracle.test.js benchmark.test.mjs evidence.test.mjs judge-replay.test.mjs policy-transfer.test.mjs",
     "benchmark": "node benchmark.mjs",
+    "judge:replay": "node judge-replay.mjs",
     "verify:toolkit": "node verify-evidence.mjs toolkit",
-    "verify:release": "node verify-evidence.mjs release"
+    "verify:release": "node verify-evidence.mjs release",
+    "verify:candidate": "node verify-evidence.mjs candidate"
   },
   "devDependencies": {
     "astro": "7.5.3"

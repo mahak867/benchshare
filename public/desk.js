@@ -3,6 +3,7 @@ const by=id=>document.getElementById(id);
 const seed=()=>[{id:1,run:40,ready:true},{id:2,run:15,ready:false},{id:3,run:25,ready:true}];
 let queue=seed(),next=4,snapshot='',decision=null,pins=[];
 let renderedSummary='',renderedStats='';
+let previousStart=by('start').value;
 const formatPin=(p,i)=>'Comparison '+(i+1)+'\n'+p.snapshot;
 function refreshReceipt(){
   const comparisons=pins.length?'\n\nPinned comparisons (session only):\n'+pins.map(formatPin).join('\n\n'):'';
@@ -10,8 +11,8 @@ function refreshReceipt(){
 }
 function drawPins(){
   refreshReceipt();
-  by('pins').innerHTML=pins.length?pins.map((p,i)=>'<article class="pin"><span class="pin-number">'+String(i+1).padStart(2,'0')+'</span><div><b>'+p.title+'</b><p>'+p.station+' � '+p.now+'-'+p.end+'</p><p>'+p.detail+'</p></div></article>').join(''):'<p class="empty"><span>No comparison pinned.</span> Pin a decision, then change the booking window to see the difference.</p>';
-  by('pin-status').textContent=pins.length ? pins.length+' of 3 pinned � Included in download' : '';
+  by('pins').innerHTML=pins.length?pins.map((p,i)=>'<article class="pin"><span class="pin-number">'+String(i+1).padStart(2,'0')+'</span><div><b>'+p.title+'</b><p>'+p.station+' · '+p.now+'–'+p.end+'</p><p>'+p.detail+'</p></div></article>').join(''):'<p class="empty"><span>No comparison pinned.</span> Pin a decision, then change the booking window to see the difference.</p>';
+  by('pin-status').textContent=pins.length ? pins.length+' of 3 pinned · Included in download' : '';
   by('clearPins').disabled=!pins.length;
   by('capture').disabled=!decision||pins.length>=3;
 }
@@ -20,10 +21,10 @@ function draw(){
   for(const job of queue){
     const row=document.createElement('div');
     row.className='ticket';
-    row.innerHTML='<b>T'+job.id+'</b><label>Run (min)<input type="number" min="1" max="1440" value="'+job.run+'" aria-label="Ticket '+job.id+' run minutes"></label><label><input type="checkbox" '+(job.ready?'checked':'')+' aria-label="Ticket '+job.id+' ready"> Ready</label><button aria-label="Remove ticket '+job.id+'">x</button><span id="why'+job.id+'"></span>';
+    row.innerHTML='<b>T'+job.id+'</b><label>Run (min)<input type="number" min="1" max="1440" value="'+job.run+'" aria-label="Ticket '+job.id+' run minutes" aria-describedby="why'+job.id+'"></label><label><input type="checkbox" '+(job.ready?'checked':'')+' aria-label="Ticket '+job.id+' ready" aria-describedby="why'+job.id+'"> Ready</label><button aria-label="Remove ticket '+job.id+'">×</button><span id="why'+job.id+'"></span>';
     const [duration,ready]=row.querySelectorAll('input');
-    duration.oninput=()=>{job.run=duration.valueAsNumber;update()};
-    ready.onchange=()=>{job.ready=ready.checked;update()};
+    duration.oninput=()=>{job.run=duration.valueAsNumber;update(false,job.id)};
+    ready.onchange=()=>{job.ready=ready.checked;update(false,job.id)};
     row.querySelector('button').onclick=()=>{queue=queue.filter(j=>j!==job);draw();by('add').focus()};
     by('queue').append(row);
   }
@@ -48,14 +49,14 @@ function configureDelay(fields, result) {
   if(!result.pick){cutoff.textContent='';return;}
   const windows=handoffWindows(fields,queue);
   by('handoff-label').textContent='All setup-start windows ('+windows.length+')';
-  by('handoff-windows').innerHTML=windows.map(w=>'<li><span>'+w.from+(w.through===w.from?'':'-'+w.through)+'</span><strong>'+(w.ticket===null?'No ready fit':'Ticket T'+w.ticket)+'</strong></li>').join('');
+  by('handoff-windows').innerHTML=windows.map(w=>'<li><span>'+w.from+(w.through===w.from?'':'–'+w.through)+'</span><strong>'+(w.ticket===null?'No ready fit':'Ticket T'+w.ticket)+'</strong></li>').join('');
 
   const change=result.available-result.pick.run+1;
   const target=Math.min(change,result.left-1);
   const canTestExpiry=change<result.left;
   const handoff=canTestExpiry?delayPreview(fields,queue,target):null;
   const next=handoff?(handoff.ticket===null?'No fit':'T'+handoff.ticket)+' from '+handoff.now:'Last valid minute before '+fields.end;
-  cutoff.textContent='T'+result.pick.id+' through '+result.latestSetup+' � '+next;
+  cutoff.textContent='T'+result.pick.id+' through '+result.latestSetup+' · '+next;
   if(by('delay-controls').hidden)return;
 
   slider.max=result.left-1;
@@ -73,18 +74,19 @@ function configureDelay(fields, result) {
     const delay=Number(slider.value);
     const preview=delayPreview(fields,queue,delay);
     if(!preview)return;
-    count.textContent=preview.now+' � +'+delay+' min';
+    count.textContent=preview.now+' · +'+delay+' min';
     slider.setAttribute('aria-valuetext',preview.now+', '+delay+' minute'+(delay===1?'':'s')+' after review');
     const outcome=preview.ticket===null?'No ready ticket fits.':'T'+preview.ticket+' fits. Cleanup ends at '+preview.finish+'.';
     const atLastValid=!canTestExpiry&&delay===target;
-    setStatus(delay?'At '+preview.now+' � '+outcome+(atLastValid?' The next minute is the hard stop.':''):'');
+    setStatus(delay?'At '+preview.now+' · '+outcome+(atLastValid?' The next minute is the hard stop.':''):'');
     jump.textContent=delay?'Clear delay':canTestExpiry?'Test +'+change+' min':'Last valid minute';
   }
   slider.oninput=show;
   jump.onclick=()=>{slider.value=Number(slider.value)?0:target;show()};
   show();
 }
-function update(resetDelay=false){
+function update(resetDelay=false,editedTicket=null){
+  const priorReason=editedTicket===null?null:by('why'+editedTicket).textContent;
   const fields={};
   for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))fields[el.id]=el.type==='number'?el.valueAsNumber:el.value;
   const r=plan(fields,queue), pick=r.pick;
@@ -94,9 +96,9 @@ function update(resetDelay=false){
   let summary='<div class="decision-heading" data-state="'+state+'"><div class="eyebrow">'+fields.station.toUpperCase()+' / '+(r.error?'CHECK TIMES':r.left+' MIN LEFT')+'</div><div class="decision-state">'+(r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate')+'</div><h2>'+title+'</h2><p>'+detail+'</p></div>';
   if(pick){
     const prior=r.rows.slice(0,r.rows.indexOf(pick));
-    const skipped=prior.slice(0,2).map(j=>'T'+j.id+' � '+j.reason.toLowerCase());
+    const skipped=prior.slice(0,2).map(j=>'T'+j.id+' · '+j.reason.toLowerCase());
     if(prior.length>2)skipped.push('+'+(prior.length-2)+' earlier tickets');
-    summary+='<p class="reason">'+(prior.length?'Still in line - '+skipped.join(' / '):'First in line and ready.')+'</p>';
+    summary+='<p class="reason">'+(prior.length?'Still in line — '+skipped.join(' / '):'First in line and ready.')+'</p>';
   }
   by('early').disabled=!(minute(fields.now)>minute(fields.start));
   by('extend').disabled=!(minute(fields.end)<=1434);
@@ -105,7 +107,7 @@ function update(resetDelay=false){
     if(r.available<0&&!r.hold)summary+='<p class="capacity-note">Setup and cleanup exceed this gap by '+(-r.available)+' min.</p>';
     if(r.available>=0&&!r.hold){
       const used=fields.setup+fields.clean+(pick?.run||0);
-      summary+='<div class="timeline"><div class="scale"><time>'+fields.now+'</time><span>'+r.available+' min run capacity</span><time>'+fields.end+'</time></div><div class="bar" style="--step:'+(100*(r.left>180?30:r.left>60?10:5)/r.left)+'%" aria-hidden="true">'+parts.map(([label,n])=>'<div title="'+label+': '+n+' min" style="flex:'+n+'"></div>').join('')+'</div><p class="legend">'+parts.map(([t,n])=>'<span>'+t+' '+n+'m</span>').join('')+'</p><p class="capacity-note">'+(pick?used+' of '+r.left+' min planned � '+(r.left-used)+' min buffer':r.available+' min available for a ready job after setup and cleanup')+'</p></div>';
+      summary+='<div class="timeline"><div class="scale"><time>'+fields.now+'</time><span>'+r.available+' min run capacity</span><time>'+fields.end+'</time></div><div class="bar" style="--step:'+(100*(r.left>180?30:r.left>60?10:5)/r.left)+'%" aria-hidden="true">'+parts.map(([label,n])=>'<div title="'+label+': '+n+' min" style="flex:'+n+'"></div>').join('')+'</div><p class="legend">'+parts.map(([t,n])=>'<span>'+t+' '+n+'m</span>').join('')+'</p><p class="capacity-note">'+(pick?used+' of '+r.left+' min planned · '+(r.left-used)+' min buffer':r.available+' min available for a ready job after setup and cleanup')+'</p></div>';
     }
   }
   // Avoid repeating live-region announcements and visual reveals on edits that do not change the decision.
@@ -118,12 +120,18 @@ function update(resetDelay=false){
     const status=by('why'+j.id);
     const reason=r.rows?.[i].reason;
     if(r.error)status.textContent='Check inputs';
-    else if(r.hold)status.textContent='On hold � '+(reason==='Fits'?'Fits by time':reason);
+    else if(r.hold)status.textContent='On hold · '+(reason==='Fits'?'Fits by time':reason);
     else if(pick?.id===j.id)status.textContent='First fit';
-    else status.textContent=reason==='Fits'?'Fits � position '+(i+1):reason;
+    else status.textContent=reason==='Fits'?'Fits · position '+(i+1):reason;
     status.parentElement.classList.toggle('selected',pick?.id===j.id);
     return 'T'+j.id+' / '+(j.run||'?')+' min / '+status.textContent;
   });
+  // Announce only the edited ticket's changed reason, rather than making every
+  // queue row a live region when the booking or release state changes.
+  const feedback=by('ticket-feedback');
+  const currentReason=editedTicket===null?null:by('why'+editedTicket).textContent;
+  const message=editedTicket===null?'':currentReason===priorReason?feedback.textContent:'Ticket '+editedTicket+': '+currentReason+'.';
+  if(feedback.textContent!==message)feedback.textContent=message;
   by('receipt').disabled=!!r.error;
   const nextSnapshot=['BenchShare | Planning only. Verify with staff. No booking made.',...Object.entries(fields).map(([k,v])=>k+' = '+v),title,detail,...notes].join('\n');
   if(resetDelay||nextSnapshot!==snapshot)configureDelay(fields,r);
@@ -142,7 +150,7 @@ by('receipt').onclick=()=>{
 by('add').onclick=()=>{queue.push({id:next++,run:15,ready:false});draw();by('queue').lastChild.querySelector('input').focus()};
 by('early').onclick=()=>{by('now').value=clock(minute(by('now').value)-1);update()};
 by('extend').onclick=()=>{by('end').value=clock(minute(by('end').value)+5);update()};
-function loadExample(kind){
+function loadExample(kind,restoreFocus=false){
   by('examples').open=false;
   for(const el of document.querySelectorAll('.fields input'))el.value=el.defaultValue;
   by('station').selectedIndex=0;by('release').selectedIndex=1;
@@ -154,16 +162,21 @@ function loadExample(kind){
     queue=[{id:1,run:40,ready:true},{id:2,run:25,ready:true},{id:3,run:10,ready:true}];
     by('handoff-detail').open=true;
   }else by('handoff-detail').open=false;
+  previousStart=by('start').value;
   draw();
+  if(restoreFocus)by('examples-toggle').focus();
 }
-by('example-fit').onclick=()=>loadExample('fit');
-by('example-grace').onclick=()=>loadExample('grace');
-by('example-tight').onclick=()=>loadExample('tight');
-by('example-handoffs').onclick=()=>loadExample('handoffs');
-by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins()}};
-by('clearPins').onclick=()=>{pins=[];drawPins()};
+by('example-fit').onclick=()=>loadExample('fit',true);
+by('example-grace').onclick=()=>loadExample('grace',true);
+by('example-tight').onclick=()=>loadExample('tight',true);
+by('example-handoffs').onclick=()=>loadExample('handoffs',true);
+by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins();if(pins.length===3)by('receipt').focus()}};
+by('clearPins').onclick=()=>{pins=[];drawPins();by(decision?'capture':'comparison-heading').focus()};
 by('reset').onclick=()=>{pins=[];loadExample('fit');drawPins()};
 for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))el.oninput=()=>{
+  // Release confirmation refers to the booking originally assessed. An edited
+  // start may be a different reservation; staff must explicitly reassess it.
+  if(el.id==='start'&&el.value!==previousStart){previousStart=el.value;by('release').value='pending'}
   if(el.id==='station'){queue.forEach(j=>j.ready=false);by('release').value='pending';draw()}else update()
 };
 draw();drawPins();

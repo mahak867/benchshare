@@ -2,22 +2,24 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function simulate(){
  const html=fs.readFileSync('public/index.html','utf8'),els={};
- for(const [,id] of html.matchAll(/id="([^"]+)"/g))els[id]={};
+ for(const [,id] of html.matchAll(/id="([^"]+)"/g))els[id]={id,focus(){if(!this.disabled)els.activeElement=this}};
  for(const id of ['summary','queueStats']){
  let value='';els[id].writes=0;
  Object.defineProperty(els[id],'innerHTML',{get(){return value},set(v){value=v;this.writes++}});
  }
  Object.assign(els.delay,{attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});
  els['delay-ruler'].style={setProperty(){}};
- let status='';els['delay-result'].writes=0;
- Object.defineProperty(els['delay-result'],'textContent',{get(){return status},set(v){status=v;this.writes++}});
+ for(const id of ['delay-result','ticket-feedback']){
+  let status='';els[id].writes=0;
+  Object.defineProperty(els[id],'textContent',{get(){return status},set(v){status=v;this.writes++}});
+ }
  const inputs=[...html.matchAll(/<input id="(\w+)" type="(\w+)"[^>]* value="([^"]+)"/g)].map(([,id,type,value])=>els[id]={id,type,value,defaultValue:value,get valueAsNumber(){return Number(this.value)}});
  for(const id of ['station','release']){
  const options=[...html.split('id="'+id+'">')[1].split('</select>')[0].matchAll(/<option(?: value="([^"]+)")?[^>]*>([^<]+)/g)].map(m=>m[1]||m[2]);
  els[id]={id,value:options[id==='station'?0:1],set selectedIndex(i){this.value=options[i]}};
  }
  Object.assign(els.queue,{replaceChildren(){},append(row){this.lastChild=row}});
- els.downloads=[];els.ticketInputs={};
+ els.downloads=[];els.ticketInputs={};els.ticketMarkup={};
  const objectUrls=new Map();
  const URL={
  createObjectURL(blob){const url='blob:decision-'+els.downloads.length;objectUrls.set(url,blob);return url},
@@ -26,7 +28,7 @@ function simulate(){
  const document={getElementById:id=>els[id],querySelectorAll:q=>q.startsWith('.fields')?inputs:inputs.concat(els.station,els.release),createElement:tag=>tag==='a'?{
  click(){els.downloads.push({filename:this.download,blob:objectUrls.get(this.href)})}
  }:({
- set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector:()=>({focus(){}})})};
+ set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs;els.ticketMarkup[id]=v},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector:()=>({focus(){}})})};
  const context=vm.createContext({document,Blob,URL,setTimeout:callback=>callback()});
  for(const name of ['match','desk'])vm.runInContext(fs.readFileSync('public/'+name+'.js','utf8'),context);
  return els;
@@ -101,7 +103,7 @@ test('download includes the current decision and preserves queue reasons for pin
  d['example-fit'].onclick();
  const [,comparisons]=(await download()).split(divider);
  const [,hold]=comparisons.split('Slot on hold');
- assert.match(hold,/^T3 \/ 25 min \/ On hold � Fits by time$/m);
+ assert.match(hold,/^T3 \/ 25 min \/ On hold · Fits by time$/m);
 
  d.reset.onclick();
  assert.equal(await download(),firstFit);
@@ -144,21 +146,72 @@ test('cutoff is visible before scrubbing; unchanged input does not announce agai
 test('held receipt records changing readiness without authorizing release',()=>{
  const d=simulate();d['example-grace'].onclick();d.capture.onclick();
  const original=d['receipt-text'].textContent;
- assert.match(original,/T2 \/ 15 min \/ On hold � Staff checks pending/);
+ assert.match(original,/T2 \/ 15 min \/ On hold · Staff checks pending/);
  const ready=d.ticketInputs.why2[1];ready.checked=true;ready.onchange();
  const [current,pin]=d['receipt-text'].textContent.split('Pinned comparisons (session only):');
- assert.match(current,/Slot on hold/);assert.match(current,/T2 \/ 15 min \/ On hold � Fits by time/);
- assert.match(pin,/T2 \/ 15 min \/ On hold � Staff checks pending/);
+ assert.match(current,/Slot on hold/);assert.match(current,/T2 \/ 15 min \/ On hold · Fits by time/);
+ assert.match(pin,/T2 \/ 15 min \/ On hold · Staff checks pending/);
  assert.notEqual(d['receipt-text'].textContent,original);
 });
 test('staged handoff example maps the full shrinking window without changing decision during rehearsal',()=>{
  const d=simulate();d['example-handoffs'].onclick();
  assert.equal(d['handoff-label'].textContent,'All setup-start windows (4)');
  assert.equal(d['handoff-detail'].open,true);
- assert.match(d['handoff-windows'].innerHTML,/14:16-14:30.*Ticket T2.*14:31-14:45.*Ticket T3.*14:46-15:04.*No ready fit/);
+ assert.match(d['handoff-windows'].innerHTML,/14:16–14:30.*Ticket T2.*14:31–14:45.*Ticket T3.*14:46–15:04.*No ready fit/);
  const receipt=d['receipt-text'].textContent;
  d.delay.value=16;d.delay.oninput();assert.match(d['delay-result'].textContent,/14:31.*T3 fits/);
  assert.match(d.summary.innerHTML,/Offer ticket T1/);assert.equal(d['receipt-text'].textContent,receipt);
  d['example-grace'].onclick();assert.equal(d['handoff-detail'].hidden,true);
  d.reset.onclick();assert.equal(d['handoff-detail'].open,false);assert.match(d['handoff-label'].textContent,/\(2\)/);
+});
+
+test('editing a booking start invalidates both kinds of prior confirmation but unchanged input does not',()=>{
+ for(const release of ['absent','cancel']){
+  const d=simulate();d.release.value=release;d.release.oninput();
+  d.start.oninput();assert.equal(d.release.value,release);assert.match(d.summary.innerHTML,/Offer ticket T3/);
+  d.capture.onclick();const original=d.pins.innerHTML;
+  d.start.value='13:30';d.start.oninput();
+  assert.equal(d.release.value,'pending');assert.match(d.summary.innerHTML,/Slot on hold.*Wait for staff to confirm release/);
+  assert.match(d['receipt-text'].textContent,/release = pending/);assert.equal(d.pins.innerHTML,original);
+  d.release.value=release;d.release.oninput();assert.match(d.summary.innerHTML,/Offer ticket T3/);
+  d.start.value='';d.start.oninput();assert.equal(d.release.value,'pending');assert.match(d.summary.innerHTML,/Review inputs/);
+  d.start.value='13:30';d.start.oninput();assert.equal(d.release.value,'pending');assert.match(d.summary.innerHTML,/Slot on hold/);
+  d.reset.onclick();assert.equal(d.start.value,'14:00');assert.equal(d.release.value,'absent');
+  d.start.oninput();assert.equal(d.release.value,'absent');assert.match(d.summary.innerHTML,/Offer ticket T3/);
+ }
+});
+
+test('each ticket control identifies its reason and only edited reason changes trigger ticket feedback',()=>{
+ const d=simulate();d.add.onclick();
+ assert.equal((d.ticketMarkup.why4.match(/aria-describedby="why4"/g)||[]).length,2);
+ const [duration,ready]=d.ticketInputs.why4;
+ duration.valueAsNumber=40;duration.oninput();
+ ready.checked=true;ready.onchange();
+ assert.equal(d['ticket-feedback'].textContent,'Ticket 4: 5 min over.');
+ const before=d['ticket-feedback'].writes,summary=d.summary.writes,stats=d.queueStats.writes;
+ duration.valueAsNumber=41;duration.oninput();
+ assert.equal(d['ticket-feedback'].textContent,'Ticket 4: 6 min over.');
+ assert.equal(d['ticket-feedback'].writes,before+1);
+ assert.equal(d.summary.writes,summary);assert.equal(d.queueStats.writes,stats);
+ duration.oninput();assert.equal(d['ticket-feedback'].writes,before+1);
+ d.now.value='14:16';d.now.oninput();
+ assert.equal(d['ticket-feedback'].textContent,'');assert.equal(d.why4.textContent,'7 min over');
+ d.reset.onclick();assert.equal(d['ticket-feedback'].textContent,'');
+});
+
+test('keyboard focus is restored after closing examples and disabling pin controls',()=>{
+ const d=simulate();
+ for(const kind of ['fit','grace','tight','handoffs']){
+  const button=d['example-'+kind];button.focus();button.onclick();
+  assert.equal(d.examples.open,false);assert.equal(d.activeElement,d['examples-toggle']);
+ }
+ d.capture.focus();d.capture.onclick();d.capture.onclick();
+ assert.equal(d.activeElement,d.capture);
+ d.capture.onclick();assert.equal(d.capture.disabled,true);assert.equal(d.activeElement,d.receipt);
+ d.clearPins.focus();d.clearPins.onclick();
+ assert.equal(d.clearPins.disabled,true);assert.equal(d.activeElement,d.capture);
+ d.capture.click?.();d.capture.onclick();
+ d.now.value='';d.now.oninput();d.clearPins.focus();d.clearPins.onclick();
+ assert.equal(d.capture.disabled,true);assert.equal(d.activeElement,d['comparison-heading']);
+ d.reset.focus();d.reset.onclick();assert.equal(d.activeElement,d.reset);
 });

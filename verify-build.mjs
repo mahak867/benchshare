@@ -6,7 +6,7 @@ const fallback = read('public/index.html');
 const ids = html => [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.deepEqual(ids(built), ids(fallback));
 for (const name of ['desk.css','match.js','desk.js']) {
-  const url=name+'?v=7';
+  const url=name+'?v=8';
   assert.ok(built.includes('"'+url+'"') && fallback.includes('"'+url+'"'));
   copyFileSync('public/'+name,'dist/'+name);
 }
