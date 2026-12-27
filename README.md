@@ -1,8 +1,14 @@
 # BenchShare | Makerspace standby desk
 
-**[Live demo on AWS Amplify](https://benchshare.amplify.app/)** - fictional, browser-only planning desk. No login required.
+**[Live demo on AWS Amplify](https://benchshare.amplify.app/)** — fictional, browser-only planning desk. No login required.
 
-**[Competition demo video (2:11)](https://youtu.be/n6edAx30BSE)** - edited live application captures, disclosed synthetic narration and fictional cases.
+**[Earlier demo draft (2:11, unlisted)](https://youtu.be/n6edAx30BSE)** - edited live application captures, disclosed synthetic narration and fictional cases. The new final 2:31 video is review-only and has not been published.
+
+> **v8 release candidate:** This branch includes the tested booking-start reconfirmation and keyboard accessibility improvements. Production remains on v7 until the candidate is approved and deployed. The video illustrates v7 and its original 30 passing test groups.
+
+### Candidate safety and accessibility
+
+Changing the booking start now clears either kind of previous staff assessment. Changing stations still clears staff assessment and all readiness. Staff must explicitly reconfirm release before any offer can reappear; hypothetical hard-stop adjustments are clearly labeled as a demo and do not make a booking. Each ticket input has an accessible reference to its specific reason, and a single polite status announces a changed reason. Closing an example or reaching the pin limit restores keyboard focus to an appropriate visible control. These checks passed in the actual local browser; the 320px viewport had no horizontal overflow.
 
 Open public/index.html in a modern browser. No installation, login, server, AWS account or internet connection is required. Keep the four public files together. Run `node --test match.test.js desk.test.js` from the project directory with Node 24 to reproduce the logic checks.
 
@@ -24,7 +30,7 @@ Production is deployed on AWS Amplify Gen 3 (us-east-1) via a prebuilt ZIP of `d
 
 ## Astro static build
 
-The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and 33 behavior, fixture, independent-oracle and synthetic-ablation test groups. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
+The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and behavior, fixture, independent-oracle, synthetic-ablation and judge-replay test groups. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
 
 
 ## Product-quality comparison workflow (24 Dec)
@@ -79,7 +85,11 @@ Using the same synthetic stress corpus, all three policies preserve release, rea
 
 BenchShare offers 64 additional valid opportunities versus strict ready FIFO without bypassing any **currently feasible** earlier ticket. Max-run also fills every feasible window but changes 98 offers relative to BenchShare and intentionally prioritizes duration over queue order. These are isolated designed scenarios, not measured utilization or fairness over time. Long jobs may still be passed over repeatedly when the available gaps are too short. The application does not recommend a fairness policy for repeated bookings or predict real-world behavior. Run `npm run benchmark` to examine the independently checked fixtures, stress cases, and results stratified by gap and allowances.
 
-38 automated test groups pass for the documented v7 source and evidence additions (the video captured 30 passing groups). No production runtime changed in the benchmark and evidence update. The earlier 17,671 independent comparisons remain separate software correctness evidence.
+48 automated test groups pass in a single npm test run for the local v8 candidate, including three judge-replay and four policy-transfer groups. The archived v7 UI remains deployed, and the older video was captured when 30 groups had passed. The earlier 17,671 independent comparisons remain separate software correctness evidence. The tested planner bytes match the v7 archive.
+
+### Judge quickstart and repeatable stress replay
+
+See [JUDGE-QUICKSTART.md](JUDGE-QUICKSTART.md). Run `node judge-replay.mjs` without installing packages or accessing a network. In addition to the existing fixed corpus, it tests two 50-ticket cases (1,439-minute full same-day and 60-minute cutoff envelope), all 1,499 preview minutes against an independent occupancy reference and every inclusive range. Four carryover scenarios exercise 45 actual matcher decisions under three policy histories. The simulation assumes a selected job completes and removes it for the next opportunity; it is not a booking or live queue integration. When no long-enough gap appears, the oldest long job can remain deferred. Use this to understand the priority trade-off, not to claim staff savings or long-term fairness. Run `node --test judge-replay.test.mjs` to verify the exact results. The final 2:31 review video has not been publicly uploaded; its URL must be updated after review.
 
 ## Toolkit and deployment evidence
 

@@ -1,1 +1,10 @@
-{"framework":null,"buildCommand":"npm run build","outputDirectory":"dist"}
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "review/benchshare-v8-judge": false
+    }
+  }
+}
