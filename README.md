@@ -1,14 +1,14 @@
 # BenchShare | Makerspace standby desk
 
-> **V11 judge-policy candidate (not deployed).** V11 keeps the V10 design and adds an explicit staff-release basis and a read-only comparison between strict ready FIFO, BenchShare oldest feasible, and max-run on the same valid, staff-confirmed window. The production URL and prior demo are still v9/earlier until a separately approved release. See [V11 review and replay](V11-JUDGE-REVIEW.md).
+> **V11 production (27 Dec 2026).** The staff-release basis and read-only strict ready FIFO / oldest feasible / max-run comparison are live at the public AWS Amplify URL. [V11 release evidence](V11-RELEASE-EVIDENCE.json) records production deployment `y9ah9vphif` and the reviewed source. The [judge replay](V11-JUDGE-REVIEW.md) explains the policy trade-off.
 
-> **V10 Obsidian Workshop design candidate (not deployed).** This review branch introduces the dark decision instrument, static Astro component decomposition and fail-closed initialization. Production and the completed submission demo remain v9. Do not infer a production change from this source branch. See [V10 design review](V10-DESIGN-REVIEW.md) and run `npm run verify:v10` after building.
+> Historical V10 design review: [V10 Obsidian Workshop](V10-DESIGN-REVIEW.md) was the undeployed intermediate design; included in V11.
 
 **[Live demo on AWS Amplify](https://benchshare.amplify.app/)** — fictional, browser-only planning desk. No login required.
 
-**[Earlier demo draft (2:11, unlisted)](https://youtu.be/n6edAx30BSE)** - historical UI with disclosed synthetic narration and fictional cases. Refreshed v9 video is review-only, not yet published.
+**[Earlier demo draft (2:11, unlisted)](https://youtu.be/n6edAx30BSE)** - historical UI, disclosed synthetic narration and fictional cases. The matching V11 demo is being prepared for publication; this link is not V11 footage.
 
-> **Production v9 (27 Dec 2026):** the split decision ticket, independent timing rehearsal, accessibility improvements and tested safety changes are live on AWS Amplify. [Current production inventory](V9-RELEASE-EVIDENCE.json) records deployment `3hg22hybh1` and the reviewed source commit. Historical [v7 inventory](RELEASE-EVIDENCE.json) and candidate inventories remain unchanged.
+> [Previous production v9](V9-RELEASE-EVIDENCE.json) records deployment `3hg22hybh1`. Historical [v7 inventory](RELEASE-EVIDENCE.json) and candidate inventories remain unchanged.
 
 ### v9 safety and accessibility
 
@@ -30,7 +30,7 @@ Run npm test and npm run build. The receipt test exercises the browser controlle
 
 ## Hosting boundary
 
-Production is deployed on AWS Amplify Gen 3 (us-east-1) via a prebuilt ZIP of `dist`, deployment `3hg22hybh1` (v9; previously `rc1c818pcb` for v7), on Basic with overages disabled. The demo has no backend, database, authentication, external integration, or environment variables. Production and preview access log delivery are off. A separate Vercel preview is not the competition host.
+Production is deployed on AWS Amplify Gen 3 (us-east-1) via a prebuilt ZIP of `dist`, deployment `y9ah9vphif` (v11; previous v9: `3hg22hybh1`), on Basic with overages disabled. The demo has no backend, database, authentication, external integration, or environment variables. Production and preview access log delivery are off. A separate Vercel preview is not the competition host.
 
 ## Astro static build
 
@@ -99,4 +99,8 @@ See [JUDGE-QUICKSTART.md](JUDGE-QUICKSTART.md). Run `node judge-replay.mjs` with
 
 The [AWS Agent Toolkit installation manifest](SKILL-EVIDENCE.json) documents the upstream Amplify skill v3 files, installed manually in the local project. On 26 Dec 2026, all 87 originally installed files matched their recorded manifest. On 27 Dec, we verified all 87 against a pinned upstream commit, found 14 additional upstream reference files, installed those from that commit, and independently verified all 101 current files (99 skill files plus root LICENSE and NOTICE). The original build-time subset remains separately recorded; no claim that all 101 were installed during the earlier build. The installed local AWS CLI 2.34.32 does not offer the new `agent-toolkit` or `amplifygen3` command; we used the skill's documented prebuilt/static hosting pattern through the AWS Amplify Gen 3 console. We do not represent manual installation as an official CLI invocation. AWS acceptance of this installation proof is pending.
 
-See [Toolkit proof and applied skill decisions](TOOLKIT-PROOF.md). `npm run verify:toolkit` checks the local installation; `npm run verify:candidate-v9` verifies the four current built files against [V9-CANDIDATE-EVIDENCE.json](V9-CANDIDATE-EVIDENCE.json). The historical v8 inventory and command remain available as [CANDIDATE-EVIDENCE.json](CANDIDATE-EVIDENCE.json) and `npm run verify:candidate`. Run the latter only against the v8 build. `npm run verify:release` verifies the documented v7 production artifact inventory in [RELEASE-EVIDENCE.json](RELEASE-EVIDENCE.json); run it only against a v7 build, not the current v9 build. The exact four files from the archived v7 ZIP are also checked in at [releases/v7](releases/v7/), outside the Astro deployment directory. Open its index.html offline or run `npm run verify:production-snapshot` without rebuilding. The archived ZIP checksum and all four files were checked before extraction. This is an archived local deployment artifact, not a remote attestation. The current [v9 production record](V9-RELEASE-EVIDENCE.json) links those same verified local v9 candidate hashes to the console-observed successful deployment and public workflow checks. No remote-byte attestation is claimed. All checks are read-only.
+See [Toolkit proof and applied skill decisions](TOOLKIT-PROOF.md). `npm run verify:toolkit` checks the local installation; `npm run verify:candidate-v11` verifies the four current built files against [V11-CANDIDATE-EVIDENCE.json](V11-CANDIDATE-EVIDENCE.json). The historical v8 inventory and command remain available as [CANDIDATE-EVIDENCE.json](CANDIDATE-EVIDENCE.json) and `npm run verify:candidate`. Run the latter only against the v8 build. `npm run verify:release` verifies the documented v7 production artifact inventory in [RELEASE-EVIDENCE.json](RELEASE-EVIDENCE.json); run it only against a v7 build, not the current v11 build. The exact four files from the archived v7 ZIP are also checked in at [releases/v7](releases/v7/), outside the Astro deployment directory. Open its index.html offline or run `npm run verify:production-snapshot` without rebuilding. The archived ZIP checksum and all four files were checked before extraction. This is an archived local deployment artifact, not a remote attestation. The current [v11 production record](V11-RELEASE-EVIDENCE.json) links the verified local v11 candidate hashes to the console-observed successful deployment and public workflow checks. No remote-byte attestation is claimed. All checks are read-only.
+
+### V11 live release verification
+
+71 local test groups and seven static quality gates passed. On the public production URL we verified the authority cue, T2 / T3 policy trade-off, isolated timing rehearsal, pinned decisions, early release and hold, invalid input lock, staged handoffs, keyboard skip/disclosure, responsive widths 320/390/640/768/1440, and no captured console warnings/errors. See [V11-RELEASE-EVIDENCE.json](V11-RELEASE-EVIDENCE.json). No human pilot, remote byte attestation or accessibility certification is claimed.

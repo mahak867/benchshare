@@ -10,7 +10,8 @@
       "review/benchshare-v9-design": false,
       "review/benchshare-v9-release-proof": false,
       "review/benchshare-v10-obsidian": false,
-      "review/benchshare-v11-judge-policy": false
+      "review/benchshare-v11-judge-policy": false,
+      "review/benchshare-v11-production-evidence": false
     }
   }
 }

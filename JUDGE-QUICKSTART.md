@@ -2,11 +2,11 @@
 
 **Workplace Efficiency | Planning-only workshop standby desk**
 
-[Open production v9](https://benchshare.amplify.app/) · [MIT source](https://github.com/mahak867/benchshare) · [v9 production manifest](https://github.com/mahak867/benchshare/blob/main/V9-RELEASE-EVIDENCE.json) · [toolkit proof](https://github.com/mahak867/benchshare/blob/main/TOOLKIT-PROOF.md)
+[Open production v11](https://benchshare.amplify.app/) · [MIT source](https://github.com/mahak867/benchshare) · [v11 production manifest](https://github.com/mahak867/benchshare/blob/main/V11-RELEASE-EVIDENCE.json) · [toolkit proof](https://github.com/mahak867/benchshare/blob/main/TOOLKIT-PROOF.md)
 
 ## V11 review-only policy comparison
 
-In the local V11 candidate, expand **Compare queue rules (read-only)** on the default example. Strict ready FIFO makes no offer because T1 is overlong; oldest feasible and max-run both choose T3 (25 minutes). Mark T2 ready after the fictional staff checks: actual oldest feasible becomes T2 (15 minutes), max-run stays T3 (25 minutes) and bypasses one earlier feasible ticket. Inspect the current decision receipt. No alternative commits, changes account state, or authorizes a booking. Review one minute earlier; the comparison disappears because the release is not authorized. Reset before replaying the original walkthrough below. This is a single-window comparison, not utilization or long-run fairness evidence. V11 is not the production deployment.
+In the live V11 release, expand **Compare queue rules (read-only)** on the default example. Strict ready FIFO makes no offer because T1 is overlong; oldest feasible and max-run both choose T3 (25 minutes). Mark T2 ready after the fictional staff checks: actual oldest feasible becomes T2 (15 minutes), max-run stays T3 (25 minutes) and bypasses one earlier feasible ticket. Inspect the current decision receipt. No alternative commits, changes account state, or authorizes a booking. Review one minute earlier; the comparison disappears because the release is not authorized. Reset before replaying the original walkthrough below. This is a single-window comparison, not utilization or long-run fairness evidence. V11 is active on Amplify.
 
 ## See the difference in a suggested 90-second walkthrough
 
@@ -19,7 +19,7 @@ In the local V11 candidate, expand **Compare queue rules (read-only)** on the de
 | View receipt text or download decision. | Anonymous input, reasons, and pinned comparisons; no booking or real person is contacted. |
 | Load Staged handoffs. | T1 at 14:15; T2 14:16–14:30; T3 14:31–14:45; no fit 14:46–15:04. |
 
-## Replay the engineering evidence (production v9)
+## Replay the engineering evidence (production v11)
 
 From the project root with Node 24:
 
@@ -28,7 +28,7 @@ node judge-replay.mjs
 node --test judge-replay.test.mjs policy-transfer.test.mjs oracle.test.js benchmark.test.mjs
 ```
 
-Both commands need no npm install, network, AWS credentials, or provider calls. `judge-replay.mjs` generates the comparison report directly from the matcher and fixed synthetic cases. It does not hard-code success counts. Existing `npm test`, `npm run verify:toolkit` and `npm run verify:candidate-v9` have separate scopes; the last two require the documented local skill/build files. The [v7 production inventory](RELEASE-EVIDENCE.json) remains separate from the [v8 candidate inventory](CANDIDATE-EVIDENCE.json) and [v9 candidate inventory](V9-CANDIDATE-EVIDENCE.json).
+Both commands need no npm install, network, AWS credentials, or provider calls. `judge-replay.mjs` generates the comparison report directly from the matcher and fixed synthetic cases. It does not hard-code success counts. Existing `npm test`, `npm run verify:toolkit` and `npm run verify:candidate-v11` have separate scopes; the last two require the documented local skill/build files. The [v7 production inventory](RELEASE-EVIDENCE.json) remains separate from the [v8 candidate inventory](CANDIDATE-EVIDENCE.json) and [v9 candidate inventory](V9-CANDIDATE-EVIDENCE.json).
 
 ### One policy decision, three honest alternatives
 
@@ -59,10 +59,10 @@ Two 50-ticket cases exercise the app's maximum documented queue. They matched **
 
 ## Release boundary
 
-- Current [v9 production deployment](V9-RELEASE-EVIDENCE.json) `3hg22hybh1`; local ZIP SHA-256 `9b05f6ab40730cb9841d5da2044347539abf90823ca58f0ad46f8ed1eace2ba3`.
+- Current [v11 production deployment](V11-RELEASE-EVIDENCE.json) `y9ah9vphif`; local ZIP SHA-256 `d1d4c1b55102153cf586775578faacdc7a1f0f5623c3f1200f1ffdfc88291596`. Previous [v9](V9-RELEASE-EVIDENCE.json) remains archived as evidence.
 - Archived production v7 deployment `rc1c818pcb`; archive SHA-256 `4421a052839c9139616a470d777b24fef96e893a3b0be5688d4a00d7d59ced89`.
-- Matcher tested here: `9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc` (byte-identical to the separately inspected v7 archive entry). The v9 deployment is active; no remote-byte attestation is claimed. The four archived v7 files are available in [releases/v7](releases/v7/); `npm run verify:production-snapshot` checks them against the original v7 manifest without a build.
-- Deployed v9 has **52** automated test groups passing in one `npm test` run, including four policy-transfer groups. These include three new judge-replay groups; v9 was verified live on December 27; v8 was not deployed. The original 17,671 independent plan/preview checks are a separate corpus; the new checks are not silently folded into that historical count.
+- Matcher tested here: `9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc` (byte-identical to the separately inspected v7 archive entry). The v11 deployment is active; no remote-byte attestation is claimed. The four archived v7 files are available in [releases/v7](releases/v7/); `npm run verify:production-snapshot` checks them against the original v7 manifest without a build.
+- V11 has **71** automated test groups passing in one `npm test` run, including four policy-transfer groups. These include three new judge-replay groups; v9 was verified live on December 27; v8 was not deployed. The original 17,671 independent plan/preview checks are a separate corpus; the new checks are not silently folded into that historical count.
 - Refreshed review video uses captured live v9 states and disclosed synthetic narration. Final public video link is not yet available; use the verified public URL after review/publication.
 - Existing Basic hosting, overages disabled; no final billing statement verified. Original 87/87 skill files matched their manifest and the pinned upstream tree; the completed 101/101 installation was separately verified December 27. Specific organizer acceptance of manual installation and use proof remains pending.
 
