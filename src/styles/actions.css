@@ -19,4 +19,20 @@
   padding: 16px; margin: 0; font: 14px/1.55 var(--font-mono);
   border: 1px solid var(--border-subtle);
 }
+.policy-lens { border-block: 1px solid var(--border-subtle); margin-top: 4px }
+.policy-lens > summary { width: 100%; justify-content: space-between; color: var(--text-secondary); text-align: left }
+.policy-content { padding-bottom: 14px }
+.policy-note { color: var(--text-secondary); font-size: 13px; line-height: 1.5 }
+.policy-lens table { border-collapse: collapse; table-layout: fixed; width: 100%; margin-block: 10px; font-size: 13px; line-height: 1.4 }
+.policy-lens th, .policy-lens td { text-align: left; vertical-align: top; padding: 9px 8px; border-bottom: 1px solid var(--border-subtle); overflow-wrap: anywhere }
+.policy-lens thead th { color: var(--text-secondary); font-size: 12px; font-weight: 600 }
+.policy-lens thead th:first-child { width: 33% }
+.policy-lens thead th:nth-child(2) { width: 25% }
+.policy-lens tbody th { font-weight: 600 }
+.policy-lens td { font-variant-numeric: tabular-nums }
+.policy-lens [data-policy=actual] { background: var(--surface-active); color: var(--status-ready) }
+@media (max-width: 480px) {
+  .policy-lens th, .policy-lens td { padding: 8px 4px }
+  .policy-lens table { font-size: 12px; line-height: 1.35 }
+}
 

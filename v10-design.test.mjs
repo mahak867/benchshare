@@ -161,6 +161,8 @@ for (const fault of ['queue','pins']) {
     assert.match(r.els.summary.innerHTML,/Decision not calculated/);
     assert.doesNotMatch(r.els.summary.innerHTML,/Offer ticket|Candidate ready/);
     assert.equal(r.els['delay-tool'].hidden,true);
+    assert.equal(r.els['policy-lens'].hidden,true);
+    assert.equal(r.els['policy-rows'].innerHTML,'');
     for (const id of ['early','extend','capture','receipt','add','clearPins']) assert.equal(r.els[id].disabled,true);
     assert.doesNotMatch(r.els['receipt-text'].textContent,/Offer ticket|Candidate ready/);
     assert.match(r.els['receipt-text'].textContent,/Decision not calculated/);

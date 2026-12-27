@@ -11,12 +11,13 @@ export const ROOT = fileURLToPath(new URL('.', import.meta.url));
 export const ASSETS = ['desk.css', 'desk.js', 'index.html', 'match.js'];
 export const BUDGET = 18_000;
 export const MATCHER_SHA = '9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc';
-export const GATES = ['examples', 'reset', 'desk-actions', 'window', 'line', 'comparison', 'receipt-preview'];
+export const GATES = ['examples', 'reset', 'desk-actions', 'window', 'line', 'comparison', 'receipt-preview', 'policy-lens'];
 // Pinned historical LF-byte digests from the v9 production workspace. Manifest
 // checks accept a Git CRLF checkout, without accepting changed JSON content.
 // Archived executable/assets and the actual matcher are still byte-exact.
 const HISTORY = {
   // [LF digest, observed historical file digest]
+  'V10-CANDIDATE-EVIDENCE.json': ['2846809a6b51532408d792087fb35b549e7e57b0a7cc78f6e2fa01e8474127be','b5ada3f7d2f32371d98b3ae2a0257a786f5dc020de4f1f5b31dc847d29407da6'],
   'CANDIDATE-EVIDENCE.json': ['4bfe20e756cd0003a0f247479501caf8097a4f7cadca563fc06d8a83e79dd899','b410e18b19fb35897c40584793453e52bff8f6368700629c9d256b7acbf39749'],
   'RELEASE-EVIDENCE.json': ['c9bf335f5c74e30a7588b54f69b3568163ee265463678b5af96362f9d7554f13','c9bf335f5c74e30a7588b54f69b3568163ee265463678b5af96362f9d7554f13'],
   'SKILL-EVIDENCE.json': ['ed65442a27620ae6239c63f37f1b0cd32ebd0f9f4d45643a0ffaaa0bb1c9ce29','ed65442a27620ae6239c63f37f1b0cd32ebd0f9f4d45643a0ffaaa0bb1c9ce29'],
@@ -172,19 +173,19 @@ export function verifyOfflinePolicy(root, css, js) {
   }, 'V9 offline CSP must not be weakened');
   const scripts = all.filter(n => n.tag === 'script');
   assert.equal(scripts.length,2, 'Only the matcher and controller may ship as scripts');
-  assert.match(scripts[0].attrs.src ?? '', /^match\.js(?:\?v=10)?$/);
-  assert.match(scripts[1].attrs.src ?? '', /^desk\.js(?:\?v=10)?$/);
+  assert.match(scripts[0].attrs.src ?? '', /^match\.js(?:\?v=11)?$/);
+  assert.match(scripts[1].attrs.src ?? '', /^desk\.js(?:\?v=11)?$/);
   assert.ok(scripts.every(n => hasAttr(n,'defer') && !hasAttr(n,'async') && !nodeText(n)), 'Ordered deferred local scripts required');
   const links = all.filter(n => n.tag === 'link');
   assert.equal(links.length,1);
   assert.equal(links[0].attrs.rel,'stylesheet');
-  assert.match(links[0].attrs.href, /^desk\.css(?:\?v=10)?$/);
+  assert.match(links[0].attrs.href, /^desk\.css(?:\?v=11)?$/);
   for (const node of all) {
     assert.ok(!['iframe','embed','object','form','base','style'].includes(node.tag), `Unexpected element ${node.tag}`);
     for (const [name,value] of Object.entries(node.attrs)) {
       assert.ok(!/^on\w+/i.test(name), 'Inline JS event attributes violate script policy');
       if (['href','src','srcset','action','formaction','poster','xlink:href'].includes(name)) {
-        assert.match(value, /^(?:#[\w-]+|(?:desk\.css|match\.js|desk\.js)(?:\?v=10)?)$/, `Unexpected URL: ${name}`);
+        assert.match(value, /^(?:#[\w-]+|(?:desk\.css|match\.js|desk\.js)(?:\?v=11)?)$/, `Unexpected URL: ${name}`);
       }
     }
   }

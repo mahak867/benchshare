@@ -24,3 +24,20 @@
           <pre id="receipt-text" tabindex="0"></pre>
         </details>
       </div>
+      <details class="policy-lens" id="policy-lens" hidden inert>
+        <summary>Compare queue rules (read-only)</summary>
+        <div class="policy-content">
+          <p class="policy-note">Same staff-confirmed window and readiness checks. BenchShare always uses oldest feasible. The other rules are comparisons, not offers.</p>
+          <table>
+            <caption class="sr-only">Queue policies and nominal run times for the current window</caption>
+            <thead><tr>
+              <th scope="col">Policy</th>
+              <th scope="col">Ticket / nominal run</th>
+              <th scope="col">Earlier ready skipped</th>
+              <th scope="col">Earlier feasible bypassed</th>
+            </tr></thead>
+            <tbody id="policy-rows"></tbody>
+          </table>
+          <p class="policy-note">Earlier ready counts valid estimates, even overlong jobs; earlier feasible counts only those that fit. A dash means no selection. These are planned minutes, not measured utilization or long-run fairness.</p>
+        </div>
+      </details>

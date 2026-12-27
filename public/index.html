@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>BenchShare · Standby desk</title>
-  <link rel="stylesheet" href="desk.css?v=10">
-  <script defer src="match.js?v=10"></script>
-  <script defer src="desk.js?v=10"></script>
+  <link rel="stylesheet" href="desk.css?v=11">
+  <script defer src="match.js?v=11"></script>
+  <script defer src="desk.js?v=11"></script>
 </head>
 <body>
   <a class="skip-link" href="#desk-main">Skip to standby desk</a>
@@ -99,6 +99,23 @@
           <pre id="receipt-text" tabindex="0"></pre>
         </details>
       </div>
+      <details class="policy-lens" id="policy-lens" hidden inert>
+        <summary>Compare queue rules (read-only)</summary>
+        <div class="policy-content">
+          <p class="policy-note">Same staff-confirmed window and readiness checks. BenchShare always uses oldest feasible. The other rules are comparisons, not offers.</p>
+          <table>
+            <caption class="sr-only">Queue policies and nominal run times for the current window</caption>
+            <thead><tr>
+              <th scope="col">Policy</th>
+              <th scope="col">Ticket / nominal run</th>
+              <th scope="col">Earlier ready skipped</th>
+              <th scope="col">Earlier feasible bypassed</th>
+            </tr></thead>
+            <tbody id="policy-rows"></tbody>
+          </table>
+          <p class="policy-note">Earlier ready counts valid estimates, even overlong jobs; earlier feasible counts only those that fit. A dash means no selection. These are planned minutes, not measured utilization or long-run fairness.</p>
+        </div>
+      </details>
     </section>
     <div class="layout"><section class="window-panel" id="window" inert aria-labelledby="booking-heading" tabindex="-1">
   <div class="pair">

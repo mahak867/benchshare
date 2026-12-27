@@ -75,6 +75,67 @@ test('decision timeline exposes capacity and does not repeat unchanged live anno
  d['example-tight'].onclick();assert.match(d.summary.innerHTML,/data-state="empty"/);
  d.now.value='';d.now.oninput();assert.match(d.summary.innerHTML,/data-state="error"/);
 });
+test('decision instrument shows the entered release assessment only when checks pass',()=>{
+ const d=simulate();
+ assert.match(d.summary.innerHTML,/Staff assessment:<\/strong> Confirmed no-show \/ grace elapsed/);
+ d.release.value='cancel';d.release.oninput();
+ assert.match(d.summary.innerHTML,/Staff assessment:<\/strong> Confirmed early release/);
+ d['example-tight'].onclick();
+ assert.match(d.summary.innerHTML,/data-state="empty".*Staff assessment:<\/strong> Confirmed no-show \/ grace elapsed/);
+ d['example-grace'].onclick();assert.doesNotMatch(d.summary.innerHTML,/class="release-authority"/);
+ d['example-fit'].onclick();d.release.value='pending';d.release.oninput();
+ assert.match(d.summary.innerHTML,/Wait for staff to confirm release/);
+ assert.doesNotMatch(d.summary.innerHTML,/class="release-authority"/);
+ d.now.value='';d.now.oninput();assert.doesNotMatch(d.summary.innerHTML,/class="release-authority"/);
+});
+test('read-only queue lens compares strict ready FIFO, actual first fit and max-run in same window',()=>{
+ const d=simulate(),lens=d['policy-lens'],out=d['policy-rows'];
+ const row=key=>out.innerHTML.match(new RegExp('<tr data-policy="'+key+'"><th scope="row">[^<]+</th><td>([^<]+)</td><td>([^<]+)</td><td>([^<]+)</td></tr>')).slice(1);
+ assert.equal(lens.hidden,false);
+ assert.deepEqual(row('strict'),['No offer / 0 min','&mdash;','&mdash;']);
+ assert.deepEqual(row('actual'),['T3 / 25 min','1','0']);
+ assert.deepEqual(row('max'),['T3 / 25 min','1','0']);
+ // T2 is now ready after the simulated staff checks: old T2 remains ahead of T3.
+ const ready=d.ticketInputs.why2[1];ready.checked=true;ready.onchange();
+ assert.match(d.summary.innerHTML,/Offer ticket T2/);
+ assert.deepEqual(row('strict'),['No offer / 0 min','&mdash;','&mdash;']);
+ assert.deepEqual(row('actual'),['T2 / 15 min','1','0']);
+ assert.deepEqual(row('max'),['T3 / 25 min','2','1']);
+ const actual=d.summary.innerHTML,receipt=d['receipt-text'].textContent,comparison=out.innerHTML;
+ lens.open=true;d.boundary.onclick();
+ assert.equal(d.summary.innerHTML,actual);assert.equal(d['receipt-text'].textContent,receipt);
+ assert.equal(out.innerHTML,comparison);assert.equal(d.now.value,'14:15');
+ d.extend.onclick();
+ assert.deepEqual(row('strict'),['T1 / 40 min','0','0']);
+ assert.deepEqual(row('actual'),['T1 / 40 min','0','0']);
+ assert.deepEqual(row('max'),['T1 / 40 min','0','0']);
+ assert.match(d['receipt-text'].textContent,/^Offer ticket T1$/m);
+ assert.doesNotMatch(d['receipt-text'].textContent,/Max-run|Strict ready FIFO/);
+});
+test('queue lens excludes invalid estimates and pending checks, keeps max-run ties in queue order',()=>{
+ const d=simulate(),out=d['policy-rows'];
+ const [e1]=d.ticketInputs.why1,[e2,r2]=d.ticketInputs.why2;
+ e1.valueAsNumber=0;e1.oninput();
+ assert.match(out.innerHTML,/data-policy="strict".*?<td>T3 \/ 25 min<\/td><td>0<\/td><td>0<\/td>/);
+ e2.valueAsNumber=25;e2.oninput();r2.checked=true;r2.onchange();
+ for(const policy of ['strict','actual','max']){
+  const tag='<tr data-policy="'+policy+'">';
+  const row=out.innerHTML.split(tag)[1].split('</tr>')[0];
+  assert.match(row,/<td>T2 \/ 25 min<\/td><td>0<\/td><td>0<\/td>/);
+ }
+});
+test('policy lens shows no offers in an authorized tight window and hides all alternatives on hold or error',()=>{
+ const d=simulate(),lens=d['policy-lens'],out=d['policy-rows'];
+ d['example-tight'].onclick();assert.equal(lens.hidden,false);
+ assert.equal((out.innerHTML.match(/No offer \/ 0 min/g)||[]).length,3);
+ lens.open=true;d['example-grace'].onclick();
+ assert.equal(lens.hidden,true);assert.equal(lens.open,false);assert.equal(out.innerHTML,'');
+ d['example-fit'].onclick();assert.equal(lens.hidden,false);assert.notEqual(out.innerHTML,'');
+ lens.open=true;d.release.value='pending';d.release.oninput();
+ assert.equal(lens.hidden,true);assert.equal(lens.open,false);assert.equal(out.innerHTML,'');
+ d['example-fit'].onclick();d.now.value='';d.now.oninput();
+ assert.equal(lens.hidden,true);assert.equal(out.innerHTML,'');
+});
 test('download includes the current decision and preserves queue reasons for pinned comparisons',async()=>{
  const d=simulate();
  const divider='Pinned comparisons (session only):';

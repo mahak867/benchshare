@@ -36,6 +36,8 @@
 }
 .decision-heading p { color: var(--text-secondary); font-size: 16px; max-width: 65ch; text-wrap: pretty }
 .decision-heading strong { color: var(--text-primary); font-weight: 700; white-space: nowrap }
+.decision-heading .release-authority { margin-top: 9px; color: var(--text-secondary); font-size: 13px; line-height: 1.45 }
+.release-authority strong { font-weight: 600 }
 .reason { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--text-muted); margin-top: 12px }
 .reason span { color: var(--text-secondary) }
 .reason b { color: var(--text-primary); font: 700 14px var(--font-mono); margin-right: 3px }

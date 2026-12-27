@@ -1,0 +1,62 @@
+{
+  "release": "v11-candidate",
+  "status": "Local review candidate; not deployed",
+  "productionRelease": "v9",
+  "productionDeploymentId": "3hg22hybh1",
+  "deploymentId": null,
+  "baseCommit": "24fbeadf6b743f43439d127fe7d44ba0363d6b27",
+  "filesSha256": {
+    "desk.css": "1a3facd1e8c0d708211ad6b0a4095f164c3e46951aff8863c3d72f250cd3d533",
+    "desk.js": "62962426bef0df6ed982fd8fa615a7565d152a3016e2734fcc36624af1ffc611",
+    "index.html": "0245bd6f16a60303157d4f639d9ba5d35209b9f3448eb87162bac623124dbbf1",
+    "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc"
+  },
+  "archive": {
+    "name": "BenchShare-Amplify-v11-candidate.zip",
+    "sha256": "d1d4c1b55102153cf586775578faacdc7a1f0f5623c3f1200f1ffdfc88291596",
+    "bytes": 17012
+  },
+  "rawBytes": 54283,
+  "gzipBytes": 16702,
+  "gzipMethod": "Per-file Node default compression lengths",
+  "testCount": 71,
+  "qualityGates": 7,
+  "toolkitFilesVerified": 101,
+  "comparator": {
+    "fictionalFixtures": 12,
+    "syntheticStressWindows": 1040,
+    "stressStrictOffers": 160,
+    "stressOldestFeasibleOffers": 224,
+    "stressMaxRunOffers": 224,
+    "stressStrictNominalMinutes": 1818,
+    "stressOldestFeasibleNominalMinutes": 3214,
+    "stressMaxRunNominalMinutes": 6204,
+    "stressEarlierFeasibleBypasses": [
+      0,
+      0,
+      114
+    ]
+  },
+  "browserQA": {
+    "requestedViewportWidths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "outcomes": [
+      "No horizontal document overflow at 320, 390 and 768; desktop comparison visually inspected at 1440",
+      "T2 actual vs T3 max-run: 15 vs 25 nominal run minutes, zero vs one earlier feasible bypass",
+      "Rehearsal leaves receipt and comparison unchanged",
+      "Before grace: hold and comparison hidden",
+      "Confirmed early release comparison available",
+      "Invalid grace hides comparison and disables download",
+      "No captured browser errors or warnings"
+    ],
+    "limitations": [
+      "Synthetic only",
+      "No field Web Vitals or full WCAG certification",
+      "Not deployed"
+    ]
+  }
+}

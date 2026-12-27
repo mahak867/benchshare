@@ -2,7 +2,7 @@
 const by=id=>document.getElementById(id);
 const seed=()=>[{id:1,run:40,ready:true},{id:2,run:15,ready:false},{id:3,run:25,ready:true}];
 let queue=seed(),next=4,snapshot='',decision=null,pins=[];
-let renderedSummary='',renderedStats='',renderedDecisionKey='';
+let renderedSummary='',renderedStats='',renderedDecisionKey='',renderedPolicyRows='';
 let previousStart=by('start').value;
 const formatPin=(p,i)=>'Comparison '+(i+1)+'\n'+p.snapshot;
 function refreshReceipt(){
@@ -95,6 +95,32 @@ function configureDelay(fields, result) {
   jump.onclick=()=>{slider.value=Number(slider.value)?0:target;show()};
   show();
 }
+// A read-only same-window policy comparison using the planner's classified
+// rows. The alternatives cannot change the actual recommendation or receipt.
+function showPolicies(result) {
+  const lens=by('policy-lens'),target=by('policy-rows');
+  const setRows=markup=>{
+    if(markup!==renderedPolicyRows){target.innerHTML=markup;renderedPolicyRows=markup}
+  };
+  if(result.error||result.hold){
+    lens.hidden=true;lens.open=false;setRows('');return;
+  }
+  const ready=result.rows.filter(j=>j.ready===true&&j.reason!=='Check estimate');
+  const feasible=ready.filter(j=>j.reason==='Fits');
+  const strict=ready[0]?.reason==='Fits'?ready[0]:null;
+  const longest=feasible.reduce((best,j)=>!best||j.run>best.run?j:best,null);
+  const options=[
+    ['strict','Strict ready FIFO',strict],
+    ['actual','Oldest feasible (actual)',result.pick],
+    ['max','Max-run',longest]
+  ];
+  setRows(options.map(([key,label,pick])=>{
+    const earlier=pick?ready.slice(0,ready.indexOf(pick)):[];
+    const selected=pick?'T'+pick.id+' / '+pick.run+' min':'No offer / 0 min';
+    return '<tr data-policy="'+key+'"><th scope="row">'+label+'</th><td>'+selected+'</td><td>'+(pick?earlier.length:'&mdash;')+'</td><td>'+(pick?earlier.filter(j=>j.reason==='Fits').length:'&mdash;')+'</td></tr>';
+  }).join(''));
+  lens.hidden=false;
+}
 function update(resetDelay=false,editedTicket=null){
   const priorReason=editedTicket===null?null:by('why'+editedTicket).textContent;
   const fields={};
@@ -106,10 +132,11 @@ function update(resetDelay=false,editedTicket=null){
   const stateLabel=r.error?'Check information':r.hold?'Release blocked':pick?'Candidate ready':'No candidate';
   const heading=pick?'Offer ticket <span>T'+pick.id+'</span>':title;
   const timing=pick?'Finish by <strong>'+r.finish+'</strong> including cleanup. Start setup by <strong>'+r.latestSetup+'</strong>.':detail;
+  const authority=r.error||r.hold?'':'<p class="release-authority"><strong>Staff assessment:</strong> '+(fields.release==='cancel'?'Confirmed early release':'Confirmed no-show / grace elapsed')+'</p>';
   let summary='<div class="decision-heading" data-state="'+state+'">'+
     '<div class="meta"><span>'+fields.station+' / '+(r.error?'Check times':r.left+' min left')+'</span>'+
     '<span class="decision-state">'+stateLabel+'</span></div>'+
-    '<h2 aria-label="'+title+'">'+heading+'</h2><p>'+timing+'</p></div>';
+    '<h2 aria-label="'+title+'">'+heading+'</h2><p>'+timing+'</p>'+authority+'</div>';
   if(pick){
     const prior=r.rows.slice(0,r.rows.indexOf(pick));
     const skipped=prior.slice(0,2).map(j=>'<span><b>T'+j.id+'</b> '+j.reason.toLowerCase()+'</span>');
@@ -143,6 +170,7 @@ function update(resetDelay=false,editedTicket=null){
     renderedSummary=summary;
   }
   renderedDecisionKey=decisionKey;
+  showPolicies(r);
   const fits=r.rows?.filter(j=>j.reason==='Fits').length||0;
   const pending=queue.filter(j=>!j.ready).length;
   const stats='<div><strong>'+queue.length+'</strong><span>Waiting</span></div><div><strong>'+pending+'</strong><span>Need staff checks</span></div><div><strong>'+(r.error?'-':fits)+'</strong><span>Ready and fit by time'+(r.hold?' (on hold)':'')+'</span></div>';
@@ -212,7 +240,7 @@ for(const el of document.querySelectorAll('.window-panel input,.window-panel sel
 };
 // Unlock native controls only after a successful initial controller render.
 // A startup failure may leave partial DOM writes: turn them back into a neutral desk.
-const startupGates=['examples','reset','desk-actions','window','line','comparison','receipt-preview'];
+const startupGates=['examples','reset','desk-actions','window','line','comparison','receipt-preview','policy-lens'];
 try {
   draw();drawPins();
   for(const id of startupGates)by(id).inert=false;
@@ -220,6 +248,9 @@ try {
   for(const id of startupGates)by(id).inert=true;
   decision=null;snapshot='';pins=[];
   by('delay-tool').hidden=true;
+  by('policy-lens').hidden=true;
+  by('policy-lens').open=false;
+  by('policy-rows').innerHTML='';
   for(const id of ['early','extend','capture','receipt','add','clearPins'])by(id).disabled=true;
   by('queue').textContent='Queue unavailable until the local planner initializes.';
   by('queueStats').textContent='';
