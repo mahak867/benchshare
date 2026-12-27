@@ -66,8 +66,23 @@ Run `npm run benchmark` (or `node benchmark.mjs`) and `npm test`. The 12 fixed c
 
 Of the baseline invalid offers, 38 were replaced with valid candidates and 96 correctly blocked. With zero setup/cleanup allowances (260 scenarios), both methods agreed exactly. An independent minute-occupancy reference reconstructed every setup-start minute of the 230 rehearsable windows in both corpora: 10,148 minutes, 498 ranges and 268 transitions, zero mismatches. These designed-case counts are **not** observed workplace outcomes, real equipment utilization, error frequencies or time saved. The 12 fixture cases are separate from the 1,040 stress windows; neither represents a measured real-world distribution.
 
-33 total automated test groups pass, including 3 additional ablation tests added after the video captured 30 passing groups. No production runtime changed in the benchmark-only update. The earlier 17,671 independent comparisons remain separate software correctness evidence.
+### Compare three safe priority policies
+
+Using the same synthetic stress corpus, all three policies preserve release, readiness and setup/cleanup allowances. Strict ready FIFO blocks if the first ready, valid job cannot fit; BenchShare chooses the earliest feasible ready job; max-run chooses the longest feasible job (ties in queue order).
+
+| Synthetic 1,040-window corpus | Strict ready FIFO | BenchShare | Max-run |
+|---|---:|---:|---:|
+| Valid offers | 160 | 224 | 224 |
+| Invalid offers | 0 | 0 | 0 |
+| Nominal run minutes across independent scenarios | 1,818 | 3,214 | 6,204 |
+| Earlier feasible ticket bypass instances | 0 | 0 | 114 |
+
+BenchShare offers 64 additional valid opportunities versus strict ready FIFO without bypassing any **currently feasible** earlier ticket. Max-run also fills every feasible window but changes 98 offers relative to BenchShare and intentionally prioritizes duration over queue order. These are isolated designed scenarios, not measured utilization or fairness over time. Long jobs may still be passed over repeatedly when the available gaps are too short. The application does not recommend a fairness policy for repeated bookings or predict real-world behavior. Run `npm run benchmark` to examine the independently checked fixtures, stress cases, and results stratified by gap and allowances.
+
+38 automated test groups pass for the documented v7 source and evidence additions (the video captured 30 passing groups). No production runtime changed in the benchmark and evidence update. The earlier 17,671 independent comparisons remain separate software correctness evidence.
 
 ## Toolkit and deployment evidence
 
 The [AWS Agent Toolkit installation manifest](SKILL-EVIDENCE.json) documents the upstream Amplify skill v3 files, installed manually in the local project. On 26 Dec 2026, all 87 files were verified against the manifest's Git blob SHA-1 values, with no missing or mismatched files. The installed local AWS CLI 2.34.32 does not offer the new `agent-toolkit` or `amplifygen3` command; we used the skill's documented prebuilt/static hosting pattern through the AWS Amplify Gen 3 console. We do not represent manual installation as an official CLI invocation. AWS acceptance of this installation proof is pending.
+
+See [Toolkit proof and applied skill decisions](TOOLKIT-PROOF.md). `npm run verify:toolkit` checks the local installation; `npm run verify:release` compares the documented release's four built files with their SHA-256 inventory. Both are read-only. [Release evidence](RELEASE-EVIDENCE.json) identifies the archived prebuilt artifact and actual observed production deployment separately.

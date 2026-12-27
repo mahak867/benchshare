@@ -209,15 +209,98 @@ export function benchmark(cases) {
   return result;
 }
 
+/** Three policies that each honor release authority, readiness and the hard
+ * stop. Only their queue/selection objective differs. Use the independent
+ * minute-occupancy assessment above for both comparators and all metrics. */
+export function safePolicyComparison(cases) {
+  const metrics = () => ({ offers: 0, validOffers: 0, invalidOffers: 0, nominalRunMinutes: 0,
+    nominalOccupiedMinutes: 0, earlierReadyValidTicketSkips: 0, earlierFeasibleTicketBypasses: 0,
+    offerWindowsBypassingEarlierFeasibleTicket: 0 });
+  const result = {
+    windows: cases.length, authorizedWindows: 0, authorizedWithReadyValidTicket: 0,
+    feasibleOpportunityWindows: 0,
+    strictReadyFifo: metrics(), oldestFeasible: metrics(), maxRun: metrics(),
+    tradeoff: { additionalValidOffersVsStrictReadyFifo: 0, maxRunDifferentOfferWindows: 0,
+      maxRunAdditionalNominalRunMinutes: 0 },
+    authorizedStrataByGap: {}, authorizedStrataByTotalAllowance: {},
+  };
+  // These strata count only authorized windows, not all held cases.
+  const strata = (obj, key, feasible, picks) => {
+    const s = obj[key] ??= { authorizedWindows: 0, feasibleOpportunityWindows: 0,
+      strictReadyFifoOffers: 0, oldestFeasibleOffers: 0, maxRunOffers: 0 };
+    s.authorizedWindows++;
+    if (feasible.length) s.feasibleOpportunityWindows++;
+    if (picks.strictReadyFifo !== null) s.strictReadyFifoOffers++;
+    if (picks.oldestFeasible !== null) s.oldestFeasibleOffers++;
+    if (picks.maxRun !== null) s.maxRunOffers++;
+  };
+
+  for (const { window, tickets } of cases) {
+    const allowed = releaseAllowed(window);
+    const ready = tickets.filter(j => j.ready === true && validRun(j.run));
+    const feasible = allowed ? ready.filter(j => occupancy(window, j).overrun === 0) : [];
+    if (allowed) result.authorizedWindows++;
+    if (allowed && ready.length) result.authorizedWithReadyValidTicket++;
+    if (feasible.length) result.feasibleOpportunityWindows++;
+
+    // strict ready-FIFO may not skip an overlong ready/valid ticket at all.
+    // Max-run only replaces the best candidate on strictly greater duration,
+    // preserving queue order when candidates have equal run durations.
+    const picks = {
+      strictReadyFifo: allowed && ready.length && occupancy(window, ready[0]).overrun === 0 ? ready[0].id : null,
+      oldestFeasible: benchshareDecision(window, tickets).decision.ticket,
+      maxRun: feasible.reduce((longest, j) => !longest || j.run > longest.run ? j : longest, null)?.id ?? null,
+    };
+    for (const [policy, selectedId] of Object.entries(picks)) {
+      if (selectedId === null) continue;
+      const m = result[policy], job = tickets.find(j => j.id === selectedId), index = ready.indexOf(job);
+      m.offers++;
+      if (!allowed || index < 0 || occupancy(window, job).overrun) { m.invalidOffers++; continue; }
+      m.validOffers++;
+      m.nominalRunMinutes += job.run;
+      m.nominalOccupiedMinutes += job.run + window.setup + window.clean;
+      m.earlierReadyValidTicketSkips += index;
+      const earlierFeasible = ready.slice(0, index).filter(j => occupancy(window, j).overrun === 0).length;
+      m.earlierFeasibleTicketBypasses += earlierFeasible;
+      if (earlierFeasible) m.offerWindowsBypassingEarlierFeasibleTicket++;
+    }
+    if (picks.oldestFeasible !== null && picks.strictReadyFifo === null && feasible.length) {
+      result.tradeoff.additionalValidOffersVsStrictReadyFifo++;
+    }
+    if (picks.oldestFeasible !== null && picks.maxRun !== null && picks.maxRun !== picks.oldestFeasible) {
+      result.tradeoff.maxRunDifferentOfferWindows++;
+      result.tradeoff.maxRunAdditionalNominalRunMinutes += tickets.find(j => j.id === picks.maxRun).run - tickets.find(j => j.id === picks.oldestFeasible).run;
+    }
+    if (allowed) {
+      strata(result.authorizedStrataByGap, minute(window.end) - minute(window.now), feasible, picks);
+      strata(result.authorizedStrataByTotalAllowance, window.setup + window.clean, feasible, picks);
+    }
+  }
+  return result;
+}
+
 export function buildReport() {
+  const fixtures = fixtureCases(), stress = stressMatrix();
   return {
     scope: 'Synthetic matched-window constraint ablation and deterministic frontier reconstruction, not observed staff behavior or actual equipment utilization.',
     baseline: 'Calendar-only earliest ready ticket with run <= end-now; same confirmed-release and readiness gates, no setup/cleanup in selection.',
     verification: 'Each selected job is independently assessed by consuming setup, work and cleanup minute-by-minute. Every setup-start minute of each currently rehearsable legal window is independently enumerated and compressed into inclusive ticket ranges.',
     denominators: 'Offer metrics count selected candidate decisions only; exact-first-fit counts all windows including holds and no-candidate outcomes. Nominal overrun minutes are hypothetical, summed per tested decision, not real delays.',
     corpus: '12 predeclared matched fictional fixtures plus a separate factorial stress matrix crossing gaps, allowances, release states, workload patterns and orders. Empty queues are not doubled. Weights are test-design choices, do not represent event probabilities or field frequency.',
-    fixture: benchmark(fixtureCases()),
-    stress: benchmark(stressMatrix()),
+    fixture: benchmark(fixtures),
+    stress: benchmark(stress),
+    safePolicyComparison: {
+      scope: 'Synthetic trade-off between three safe one-window selection policies on the same fixed corpora, separate from the calendar-only constraint ablation.',
+      policies: {
+        strictReadyFifo: 'Offer only the oldest ready, valid-estimate ticket; if it is too long, make no offer.',
+        oldestFeasible: 'BenchShare: choose the oldest ready ticket whose full setup, run and cleanup fit.',
+        maxRun: 'Choose the feasible ticket with greatest run duration; ties retain queue order.'
+      },
+      denominators: 'Feasible opportunity = authorized window with at least one ready, valid-estimate ticket whose full duration fits. Nominal run/occupied minutes are totals over independent designed cases, not time saved or measured utilization. Earlier feasible bypasses count ticket instances, not people; offer windows bypassing any earlier feasible ticket are counted separately. Strata include authorized windows only.',
+      limitation: 'The first-fit rule never bypasses an earlier feasible ticket in a single window; this is not proof of long-run fairness. Repeating short gaps can defer long jobs indefinitely. Neither corpus models arrival frequency, acceptance, actual runtime, job completion or individual wait times.',
+      fixture: safePolicyComparison(fixtures),
+      stress: safePolicyComparison(stress),
+    },
   };
 }
 
@@ -225,4 +308,10 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const report = buildReport();
   console.log(JSON.stringify(report, null, 2));
   if ([report.fixture, report.stress].some(r => r.benchshare.invalidOffers || r.benchshare.exactFirstFitDecisions !== r.windows || r.frontier.mismatches || r.finishMismatches || r.fixtureExpectedDecisionMismatches || r.zeroAllowanceControl.changedDecisions)) process.exitCode = 1;
+  if ([report.safePolicyComparison.fixture, report.safePolicyComparison.stress].some(r =>
+    r.strictReadyFifo.invalidOffers || r.oldestFeasible.invalidOffers || r.maxRun.invalidOffers ||
+    r.oldestFeasible.validOffers !== r.feasibleOpportunityWindows || r.maxRun.validOffers !== r.feasibleOpportunityWindows ||
+    r.oldestFeasible.earlierFeasibleTicketBypasses || r.strictReadyFifo.earlierReadyValidTicketSkips ||
+    r.strictReadyFifo.validOffers > r.oldestFeasible.validOffers ||
+    r.maxRun.nominalRunMinutes < r.oldestFeasible.nominalRunMinutes)) process.exitCode = 1;
 }

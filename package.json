@@ -3,8 +3,10 @@
   "private": true,
   "scripts": {
     "build": "node build-astro.mjs",
-    "test": "node check-source.mjs && node --test match.test.js desk.test.js pilot.test.js oracle.test.js benchmark.test.mjs",
-    "benchmark": "node benchmark.mjs"
+    "test": "node check-source.mjs && node --test match.test.js desk.test.js pilot.test.js oracle.test.js benchmark.test.mjs evidence.test.mjs",
+    "benchmark": "node benchmark.mjs",
+    "verify:toolkit": "node verify-evidence.mjs toolkit",
+    "verify:release": "node verify-evidence.mjs release"
   },
   "devDependencies": {
     "astro": "7.5.3"
