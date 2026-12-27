@@ -7,7 +7,8 @@
       "review/benchshare-v8-judge": false,
       "main": false,
       "review/benchshare-pinned-evidence": false,
-      "review/benchshare-v9-design": false
+      "review/benchshare-v9-design": false,
+      "review/benchshare-v9-release-proof": false
     }
   }
 }
