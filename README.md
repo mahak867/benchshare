@@ -4,6 +4,12 @@
 
 **[Competition demo video (2:11)](https://youtu.be/n6edAx30BSE)** - edited live application captures, disclosed synthetic narration and fictional cases.
 
+> **v8 release candidate:** This branch includes the tested booking-start reconfirmation and keyboard accessibility improvements. Production remains on v7 until the candidate is approved and deployed. The video illustrates v7 and its original 30 passing test groups.
+
+### Candidate safety and accessibility
+
+Changing the booking start now clears either kind of previous staff assessment. Changing stations still clears staff assessment and all readiness. Staff must explicitly reconfirm release before any offer can reappear; hypothetical hard-stop adjustments are clearly labeled as a demo and do not make a booking. Each ticket input has an accessible reference to its specific reason, and a single polite status announces a changed reason. Closing an example or reaching the pin limit restores keyboard focus to an appropriate visible control. These checks passed in the actual local browser; the 320px viewport had no horizontal overflow.
+
 Open public/index.html in a modern browser. No installation, login, server, AWS account or internet connection is required. Keep the four public files together. Run `node --test match.test.js desk.test.js` from the project directory with Node 24 to reproduce the logic checks.
 
 ## Try a 45-minute gap
@@ -79,7 +85,7 @@ Using the same synthetic stress corpus, all three policies preserve release, rea
 
 BenchShare offers 64 additional valid opportunities versus strict ready FIFO without bypassing any **currently feasible** earlier ticket. Max-run also fills every feasible window but changes 98 offers relative to BenchShare and intentionally prioritizes duration over queue order. These are isolated designed scenarios, not measured utilization or fairness over time. Long jobs may still be passed over repeatedly when the available gaps are too short. The application does not recommend a fairness policy for repeated bookings or predict real-world behavior. Run `npm run benchmark` to examine the independently checked fixtures, stress cases, and results stratified by gap and allowances.
 
-38 automated test groups pass for the documented v7 source and evidence additions (the video captured 30 passing groups). No production runtime changed in the benchmark and evidence update. The earlier 17,671 independent comparisons remain separate software correctness evidence.
+41 automated test groups pass for the v8 candidate (the video captured 30 passing groups; v7 plus non-runtime evidence has 38). The earlier 17,671 independent comparisons remain separate software correctness evidence.
 
 ## Toolkit and deployment evidence
 

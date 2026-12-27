@@ -3,6 +3,7 @@ const by=id=>document.getElementById(id);
 const seed=()=>[{id:1,run:40,ready:true},{id:2,run:15,ready:false},{id:3,run:25,ready:true}];
 let queue=seed(),next=4,snapshot='',decision=null,pins=[];
 let renderedSummary='',renderedStats='';
+let previousStart=by('start').value;
 const formatPin=(p,i)=>'Comparison '+(i+1)+'\n'+p.snapshot;
 function refreshReceipt(){
   const comparisons=pins.length?'\n\nPinned comparisons (session only):\n'+pins.map(formatPin).join('\n\n'):'';
@@ -20,10 +21,10 @@ function draw(){
   for(const job of queue){
     const row=document.createElement('div');
     row.className='ticket';
-    row.innerHTML='<b>T'+job.id+'</b><label>Run (min)<input type="number" min="1" max="1440" value="'+job.run+'" aria-label="Ticket '+job.id+' run minutes"></label><label><input type="checkbox" '+(job.ready?'checked':'')+' aria-label="Ticket '+job.id+' ready"> Ready</label><button aria-label="Remove ticket '+job.id+'">x</button><span id="why'+job.id+'"></span>';
+    row.innerHTML='<b>T'+job.id+'</b><label>Run (min)<input type="number" min="1" max="1440" value="'+job.run+'" aria-label="Ticket '+job.id+' run minutes" aria-describedby="why'+job.id+'"></label><label><input type="checkbox" '+(job.ready?'checked':'')+' aria-label="Ticket '+job.id+' ready" aria-describedby="why'+job.id+'"> Ready</label><button aria-label="Remove ticket '+job.id+'">x</button><span id="why'+job.id+'"></span>';
     const [duration,ready]=row.querySelectorAll('input');
-    duration.oninput=()=>{job.run=duration.valueAsNumber;update()};
-    ready.onchange=()=>{job.ready=ready.checked;update()};
+    duration.oninput=()=>{job.run=duration.valueAsNumber;update(false,job.id)};
+    ready.onchange=()=>{job.ready=ready.checked;update(false,job.id)};
     row.querySelector('button').onclick=()=>{queue=queue.filter(j=>j!==job);draw();by('add').focus()};
     by('queue').append(row);
   }
@@ -84,7 +85,8 @@ function configureDelay(fields, result) {
   jump.onclick=()=>{slider.value=Number(slider.value)?0:target;show()};
   show();
 }
-function update(resetDelay=false){
+function update(resetDelay=false,editedTicket=null){
+  const priorReason=editedTicket===null?null:by('why'+editedTicket).textContent;
   const fields={};
   for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))fields[el.id]=el.type==='number'?el.valueAsNumber:el.value;
   const r=plan(fields,queue), pick=r.pick;
@@ -124,6 +126,12 @@ function update(resetDelay=false){
     status.parentElement.classList.toggle('selected',pick?.id===j.id);
     return 'T'+j.id+' / '+(j.run||'?')+' min / '+status.textContent;
   });
+  // Announce only the edited ticket's changed reason, rather than making every
+  // queue row a live region when the booking or release state changes.
+  const feedback=by('ticket-feedback');
+  const currentReason=editedTicket===null?null:by('why'+editedTicket).textContent;
+  const message=editedTicket===null?'':currentReason===priorReason?feedback.textContent:'Ticket '+editedTicket+': '+currentReason+'.';
+  if(feedback.textContent!==message)feedback.textContent=message;
   by('receipt').disabled=!!r.error;
   const nextSnapshot=['BenchShare | Planning only. Verify with staff. No booking made.',...Object.entries(fields).map(([k,v])=>k+' = '+v),title,detail,...notes].join('\n');
   if(resetDelay||nextSnapshot!==snapshot)configureDelay(fields,r);
@@ -142,7 +150,7 @@ by('receipt').onclick=()=>{
 by('add').onclick=()=>{queue.push({id:next++,run:15,ready:false});draw();by('queue').lastChild.querySelector('input').focus()};
 by('early').onclick=()=>{by('now').value=clock(minute(by('now').value)-1);update()};
 by('extend').onclick=()=>{by('end').value=clock(minute(by('end').value)+5);update()};
-function loadExample(kind){
+function loadExample(kind,restoreFocus=false){
   by('examples').open=false;
   for(const el of document.querySelectorAll('.fields input'))el.value=el.defaultValue;
   by('station').selectedIndex=0;by('release').selectedIndex=1;
@@ -154,16 +162,21 @@ function loadExample(kind){
     queue=[{id:1,run:40,ready:true},{id:2,run:25,ready:true},{id:3,run:10,ready:true}];
     by('handoff-detail').open=true;
   }else by('handoff-detail').open=false;
+  previousStart=by('start').value;
   draw();
+  if(restoreFocus)by('examples-toggle').focus();
 }
-by('example-fit').onclick=()=>loadExample('fit');
-by('example-grace').onclick=()=>loadExample('grace');
-by('example-tight').onclick=()=>loadExample('tight');
-by('example-handoffs').onclick=()=>loadExample('handoffs');
-by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins()}};
-by('clearPins').onclick=()=>{pins=[];drawPins()};
+by('example-fit').onclick=()=>loadExample('fit',true);
+by('example-grace').onclick=()=>loadExample('grace',true);
+by('example-tight').onclick=()=>loadExample('tight',true);
+by('example-handoffs').onclick=()=>loadExample('handoffs',true);
+by('capture').onclick=()=>{if(decision&&pins.length<3){pins.push({...decision});drawPins();if(pins.length===3)by('receipt').focus()}};
+by('clearPins').onclick=()=>{pins=[];drawPins();by(decision?'capture':'comparison-heading').focus()};
 by('reset').onclick=()=>{pins=[];loadExample('fit');drawPins()};
 for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))el.oninput=()=>{
+  // Release confirmation refers to the booking originally assessed. An edited
+  // start may be a different reservation; staff must explicitly reassess it.
+  if(el.id==='start'&&el.value!==previousStart){previousStart=el.value;by('release').value='pending'}
   if(el.id==='station'){queue.forEach(j=>j.ready=false);by('release').value='pending';draw()}else update()
 };
 draw();drawPins();
