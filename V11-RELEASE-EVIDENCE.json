@@ -1,0 +1,50 @@
+{
+  "release": "v11",
+  "status": "Production Active / Succeeded observed in AWS Amplify console",
+  "sourceCommit": "714e231b4b9b809257acb47ade644977a4e4d831",
+  "reviewedPullRequest": 6,
+  "productionUrl": "https://benchshare.amplify.app/",
+  "deploymentId": "y9ah9vphif",
+  "region": "us-east-1",
+  "hosting": "AWS Amplify Gen 3 / prebuilt ZIP",
+  "plan": "Basic; overages disabled (verified before upload on 2026-12-27; no billing statement checked)",
+  "verificationDate": "2026-12-27",
+  "previousDeploymentId": "3hg22hybh1",
+  "verificationScope": "User uploaded the approved prebuilt archive. The local ZIP checksum and all four dist hashes matched candidate. AWS reported Active / Succeeded ZIP deployment with build skipped; distinct V11 release authority and read-only policy table observed on the public URL. Public interaction checks are not a remote-byte attestation, field performance measurement, human pilot or WCAG certification.",
+  "automatedTestGroupsPassed": 71,
+  "qualityGates": 7,
+  "currentToolkitFilesMatched": 101,
+  "archiveBytes": 17012,
+  "staticUncompressedBytes": 54283,
+  "gzipBytes": 16702,
+  "archiveSha256": "d1d4c1b55102153cf586775578faacdc7a1f0f5623c3f1200f1ffdfc88291596",
+  "filesSha256": {
+    "desk.css": "1a3facd1e8c0d708211ad6b0a4095f164c3e46951aff8863c3d72f250cd3d533",
+    "desk.js": "62962426bef0df6ed982fd8fa615a7565d152a3016e2734fcc36624af1ffc611",
+    "index.html": "0245bd6f16a60303157d4f639d9ba5d35209b9f3448eb87162bac623124dbbf1",
+    "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc"
+  },
+  "historicalManifest": "V11-CANDIDATE-EVIDENCE.json",
+  "publicBrowserQA": {
+    "requestedWidths": [
+      320,
+      390,
+      640,
+      768,
+      1440
+    ],
+    "outcomes": [
+      "No document horizontal overflow at all five widths",
+      "Default T3 after confirmed release; grace hold and awaiting confirmation block offer",
+      "T2 marked ready -> actual T2 / 15 min versus max-run T3 / 25 min, 1 earlier feasible bypass; strict FIFO no offer",
+      "Hypothetical no-fit preserves actual T2 and identical receipt text",
+      "Pinned T3, extended hard stop -> T1 exact fit, 14:16 rehearsal T3 with actual T1 unchanged",
+      "Four staged handoff ranges verified inclusive",
+      "Early release confirmation; invalid grace hides lens and disables receipt download",
+      "Keyboard skip link and disclosure operated with visible focus; receipt download action exercised",
+      "No captured console warnings/errors"
+    ]
+  },
+  "toolkitAcceptance": "Manual proof verified, organizer acceptance unconfirmed",
+  "humanPilot": "Not performed"
+}
