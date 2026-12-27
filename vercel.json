@@ -5,7 +5,8 @@
   "git": {
     "deploymentEnabled": {
       "review/benchshare-v8-judge": false,
-      "main": false
+      "main": false,
+      "review/benchshare-pinned-evidence": false
     }
   }
 }

@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { digest, verifyInventory } from './verify-evidence.mjs';
 
 test('Git blob SHA matches the canonical empty blob; sha256 matches the empty file', () => {
@@ -39,4 +40,26 @@ test('verification rejects a malicious path and reports an absent installation a
   assert.equal(result.pass, false);
   assert.equal(result.rootPresent, false);
   assert.deepEqual(result.missing, ['SKILL.md']);
+});
+
+// The archived production bytes must remain reproducible even after candidate source changes.
+test('production v7 snapshot and candidate inventory stay distinct and the archived files match all four hashes', () => {
+  const root = fileURLToPath(new URL('.', import.meta.url));
+  const production = JSON.parse(readFileSync(join(root, 'RELEASE-EVIDENCE.json'), 'utf8'));
+  const candidate = JSON.parse(readFileSync(join(root, 'CANDIDATE-EVIDENCE.json'), 'utf8'));
+  assert.equal(production.release, 'v7');
+  assert.equal(candidate.release, 'v8-candidate');
+  assert.equal(candidate.deploymentId, null);
+  assert.notEqual(candidate.filesSha256['desk.js'], production.filesSha256['desk.js']);
+  assert.equal(candidate.filesSha256['match.js'], production.filesSha256['match.js']);
+  assert.equal(verifyInventory(join(root, 'releases', 'v7'), production.filesSha256, 'sha256').pass, true);
+});
+
+// Retain the original installation scope instead of silently replacing historical evidence.
+test('pinned full toolkit manifest is a strict superset of all historically verified blob IDs', () => {
+  const doc = JSON.parse(readFileSync(new URL('./SKILL-EVIDENCE.json', import.meta.url), 'utf8'));
+  assert.match(doc.verifiedUpstreamCommit, /^[a-f0-9]{40}$/);
+  assert.equal(Object.keys(doc.gitBlobs).length, 87);
+  assert.equal(Object.keys(doc.fullGitBlobs).length, 101);
+  for (const [name, digest] of Object.entries(doc.gitBlobs)) assert.equal(doc.fullGitBlobs[name], digest);
 });
