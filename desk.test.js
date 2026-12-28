@@ -1,18 +1,20 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-function simulate(){
- const html=fs.readFileSync('public/index.html','utf8'),els={};
+function simulate(search='',root=process.env.BENCHSHARE_CHECK_DIST==='1'?'dist':'public',pathname='/'){
+ const html=fs.readFileSync(root+'/index.html','utf8'),els={};
  for(const [,id] of html.matchAll(/id="([^"]+)"/g))els[id]={id,focus(){if(!this.disabled)els.activeElement=this}};
  for(const id of ['summary','queueStats']){
  let value='';els[id].writes=0;
  Object.defineProperty(els[id],'innerHTML',{get(){return value},set(v){value=v;this.writes++}});
  }
+ for(const id of ['stress','stressA'])els[id].setAttribute=(key,value)=>els[id][key]=value;
  Object.assign(els.delay,{attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});
  els['delay-ruler'].style={setProperty(){}};
  for(const id of ['delay-result','ticket-feedback']){
   let status='';els[id].writes=0;
   Object.defineProperty(els[id],'textContent',{get(){return status},set(v){status=v;this.writes++}});
  }
+ for(const [,id,value] of html.matchAll(/<input type="time" id="(\w+)"[^>]* value="([^"]+)"/g))Object.assign(els[id],{value,defaultValue:value});
  const inputs=[...html.matchAll(/<input id="(\w+)" type="(\w+)"[^>]* value="([^"]+)"/g)].map(([,id,type,value])=>els[id]={id,type,value,defaultValue:value,get valueAsNumber(){return Number(this.value)}});
  for(const id of ['station','release']){
  const options=[...html.split('id="'+id+'">')[1].split('</select>')[0].matchAll(/<option(?: value="([^"]+)")?[^>]*>([^<]+)/g)].map(m=>m[1]||m[2]);
@@ -29,8 +31,8 @@ function simulate(){
  click(){els.downloads.push({filename:this.download,blob:objectUrls.get(this.href)})}
  }:({
  set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs;els.ticketMarkup[id]=v;this.remove=els.removers[id]={focus(){els.activeElement=this}}},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector(selector){return selector==='button'?this.remove:{focus(){}}}})};
- const context=vm.createContext({document,Blob,URL,setTimeout:callback=>callback()});
- for(const name of ['match','desk'])vm.runInContext(fs.readFileSync('public/'+name+'.js','utf8'),context);
+ const context=vm.createContext({document,location:{search,pathname},Blob,URL,setTimeout:callback=>callback()});
+ for(const name of ['match','desk'])vm.runInContext(fs.readFileSync(root+'/'+name+'.js','utf8'),context);
  return els;
 }
 test('desk shortcuts, grace and reset',()=>{
@@ -303,4 +305,152 @@ test('removing a ticket keeps focus on a neighboring ticket, falling back to Add
  assert.equal(d.count.textContent,'0 / 50');
  assert.equal(d['delay-tool'].hidden,true);
  assert.match(d.summary.innerHTML,/No ready job fits/);
+});
+
+test('later gap rehearsal and separate handoff leave the offer, receipt, pins and first delay intact',async()=>{
+  const d=simulate();
+  d.capture.onclick();d.boundary.onclick();
+  const state=()=>[d.summary.innerHTML,d['receipt-text'].textContent,d.pins.innerHTML,d.delay.value,d['delay-result'].textContent];
+  const before=state();
+  assert.match(d.need.textContent,/T1 needs 50 min .*fits at 16:00/);
+  assert.match(d.outA.innerHTML,/T1 needs 15 more min/);
+  assert.match(d.outB.innerHTML,/T1 .*16:50/);
+  d.stress.onclick();
+  assert.equal(d.stress['aria-pressed'],'true');
+  assert.doesNotMatch(d.need.textContent,/fits at/);
+  assert.match(d.outB.innerHTML,/T1 needs 1 more min/);
+  assert.match(d.remaining.textContent,/50 min slot/);
+  d.handover.onclick();
+  const {filename,blob}=d.downloads.at(-1);
+  assert.equal(filename,'benchshare-shift-preview.txt');
+  assert.match(await blob.text(),/Delayed 1 min.*No ready fit.*1 more min/);
+  assert.match(await blob.text(),/Waiting T2 .*Staff checks pending/);
+  d.stress.onclick();d.handover.onclick();
+  assert.match(await d.downloads.at(-1).blob.text(),/T1 .*clear at 16:50/);
+  assert.deepEqual(state(),before);
+  d.receipt.onclick();
+  assert.equal(await d.downloads.at(-1).blob.text(),before[1]);
+});
+test('later gaps discard stale plans on overlap, hold, invalid current input and station switch',()=>{
+  const d=simulate();
+  d.future.open=true;d.stress.onclick();
+  d.fromB.value='15:49';d.fromB.oninput();
+  assert.equal(d.handover.disabled,true);assert.equal(d.handover.onclick,null);
+  assert.equal(d.total.textContent,'');
+  assert.equal(d.stress.disabled,true);assert.equal(d.stress['aria-pressed'],'false');
+  assert.match(d.remaining.textContent,/15:50/);
+  for(const id of ['outA','outB'])assert.equal(d[id].innerHTML,'');
+  d.fromB.value='15:50';d.fromB.oninput();assert.equal(d.handover.disabled,false);
+  d.early.onclick();
+  assert.equal(d.future.hidden,true);assert.equal(d.future.open,false);assert.equal(d.handover.onclick,null);
+  d.reset.onclick();
+  d.end.value='';d.end.oninput();assert.equal(d.future.hidden,true);
+  d.reset.onclick();d.station.oninput();
+  for(const id of ['fromA','toA','fromB','toB'])assert.equal(d[id].value,'');
+  d.release.value='cancel';d.release.oninput();
+  assert.equal(d.handover.disabled,true);assert.match(d.remaining.textContent,/at least one/);
+});
+test('ready changes flow through both later windows without double counting',()=>{
+  const d=simulate(),ready=d.ticketInputs.why2[1];
+  ready.checked=true;ready.onchange();
+  assert.match(d.summary.innerHTML,/Offer ticket T2/);
+  assert.match(d.outA.innerHTML,/T3 .*15:50/);
+  assert.match(d.outB.innerHTML,/T1 .*16:50/);
+  assert.match(d.remaining.textContent,/All tickets fit/);
+  assert.equal(d.total.textContent,'3 of 3 tickets / 80 planned run min');
+  d.stress.onclick();
+  assert.equal(d.total.textContent,'2 of 3 tickets / 40 planned run min');
+  d.clean.value='6';d.clean.oninput();
+  assert.equal(d.stress['aria-pressed'],'false');
+  assert.match(d.outA.innerHTML,/No ready fit/);
+  assert.match(d.outB.innerHTML,/T3 .*16:36/);
+  assert.match(d.remaining.textContent,/T1 still needs a 51 min slot/);
+});
+
+test('one-minute link loads only the fictional case and reports alternative delays separately',async()=>{
+  const d=simulate('?demo=minute');
+  assert.equal(d.future.open,true);
+  const receipt=d['receipt-text'].textContent;
+  assert.match(receipt,/Offer ticket T2/);
+  assert.equal(d.total.textContent,'3 of 3 tickets / 80 planned run min');
+  assert.equal(d['impact-title'].textContent,'Protect the 16:00 start for T1');
+  assert.match(d['impact-detail'].textContent,/A \+1 min \/ -25.*B \+1 min \/ -40/);
+  d.stressA.onclick();
+  assert.match(d['impact-title'].textContent,/A \/ 80 to 55/);
+  assert.match(d['impact-detail'].textContent,/A changes from T3 to no job/);
+  assert.equal(d.stressA.textContent,'Restore 15:15');
+  d.stress.onclick();
+  assert.equal(d.stressA['aria-pressed'],'false');
+  assert.match(d['impact-title'].textContent,/B \/ 80 to 40/);
+  assert.match(d['impact-detail'].textContent,/B changes from T1 to no job/);
+  d.handover.onclick();
+  const text=await d.downloads[0].blob.text();
+  assert.match(text,/B \/ 80 to 40/);
+  assert.equal((text.match(/Delayed 1 min/g)||[]).length,1);
+  assert.doesNotMatch(text,/A \/ 80 to/);
+  d.stress.onclick();
+  assert.equal(d.total.textContent,'3 of 3 tickets / 80 planned run min');
+  assert.equal(d['receipt-text'].textContent,receipt);
+  d.reset.onclick();
+  assert.match(d.summary.innerHTML,/Offer ticket T3/);
+  assert.equal(d.future.open,false);
+  assert.match(simulate('?demo=minute&ready=1').summary.innerHTML,/Offer ticket T3/);
+});
+test('time comparisons clear on errors and omit absent slots, even after a pinned replay',()=>{
+  const d=simulate();
+  d.capture.onclick();d['example-minute'].onclick();
+  assert.match(d.pins.innerHTML,/Offer ticket T3/);
+  assert.equal(d.activeElement,d.stress);
+  d.stressA.onclick();d.fromA.value='';d.fromA.oninput();
+  assert.equal(d['comparison-time'].hidden,true);
+  assert.equal(d['impact-title'].textContent,'');
+  assert.equal(d.stressA.disabled,true);
+  assert.equal(d.handover.onclick,null);
+  d.toA.value='';d.toA.oninput();
+  assert.equal(d['comparison-time'].hidden,false);
+  assert.doesNotMatch(d['impact-detail'].textContent,/A \+1 min/);
+  assert.equal(d.stressA.disabled,true);
+  assert.equal(d.stress.disabled,false);
+  d.stress.onclick();d.early.onclick();
+  assert.equal(d.future.hidden,true);
+  assert.equal(d['impact-detail'].textContent,'');
+  assert.equal(d.handover.disabled,true);
+});
+test('an equal run total still names a handoff change in both later gaps',()=>{
+  const d=simulate('?demo=minute');
+  d.toA.value='16:05';d.fromB.value='16:05';d.toB.value='16:55';d.toA.oninput();
+  d.stressA.onclick();
+  assert.match(d['impact-title'].textContent,/80 to 80/);
+  assert.match(d['impact-detail'].textContent,/A changes from T1 to T3.*B changes from T3 to T1/);
+  assert.equal(d.need.textContent,'T1 needs 50 min / fits at 16:05');
+});
+
+test('risk cue follows the editable queue and never recommends a start on a tie or missing job',()=>{
+  const d=simulate('?demo=minute');
+  d.toB.value='16:51';d.toB.oninput();
+  assert.equal(d['impact-title'].textContent,'Protect the 15:15 start for T3');
+  d.toA.value='15:51';d.toA.oninput();
+  assert.match(d['impact-title'].textContent,/No run minutes lost/);
+  d.toA.value='15:50';d.toB.value='16:35';
+  const estimate=d.ticketInputs.why1[0];estimate.valueAsNumber=25;estimate.oninput();
+  const t2=d.ticketInputs.why2[0];t2.valueAsNumber=25;t2.oninput();
+  assert.match(d['impact-title'].textContent,/same risk/);
+  for(const id of [1,2,3])d.removers['why'+id].onclick();
+  assert.doesNotMatch(d['impact-title'].textContent,/Protect/);
+  assert.equal(d.total.textContent,'0 of 0 tickets / 0 planned run min');
+});
+
+test('Shift preview disables on hold, start change, station change and invalid times',()=>{
+ const d=simulate();
+ assert.equal(d.shift.disabled,false);
+ d.early.onclick();assert.equal(d.shift.disabled,true);
+ d.reset.onclick();d.station.oninput();assert.equal(d.shift.disabled,true);
+ d.reset.onclick();d.start.value='13:50';d.start.oninput();assert.equal(d.shift.disabled,true);
+ d.reset.onclick();d.end.value='';d.end.oninput();assert.equal(d.shift.disabled,true);
+});
+test('Amplify training shortcut preserves the one-minute preset',()=>{
+ const d=simulate('',undefined,'/training');
+ assert.equal(d.future.open,true);
+ assert.match(d.summary.innerHTML,/Offer ticket T2/);
+ assert.equal(d.total.textContent,simulate('?demo=minute').total.textContent);
 });

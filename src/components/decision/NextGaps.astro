@@ -1,0 +1,25 @@
+<details id="future" hidden inert>
+  <summary><span>Find a later gap <small>Preview</small></span><span id="need"></span></summary>
+  <div class="gaps">
+    <p class="policy-note" id="assume">Preview only. Each delay is tested separately. Assume any current offer runs. Recheck release and readiness for each gap. No bookings.</p>
+    <div class="impact">
+      <div id="comparison-time" role="status"><b id="impact-title"></b><p id="impact-detail"></p></div>
+      <button id="stressA" aria-pressed="false" disabled>Delay A by 1 min</button>
+      <button id="stress" aria-pressed="false" disabled>Delay B by 1 min</button>
+    </div>
+    <div class="gap">
+      <label>Gap A starts<input type="time" id="fromA" value="15:15"></label>
+      <label>Ends<input type="time" id="toA" aria-label="Gap A ends" value="15:50"></label>
+      <p id="outA" role="status"></p>
+    </div>
+    <div class="gap">
+      <label>Gap B starts<input type="time" id="fromB" value="16:00"></label>
+      <label>Ends<input type="time" id="toB" aria-label="Gap B ends" value="16:50"></label>
+      <p id="outB" role="status"></p>
+    </div>
+    <div class="notes">
+      <div id="projection" role="status"><b id="total"></b><p id="remaining"></p></div>
+      <button id="handover" disabled>Download shift preview</button>
+    </div>
+  </div>
+</details>

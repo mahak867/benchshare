@@ -1,0 +1,9 @@
+{
+  "name": "benchshare",
+  "deploy": { "install": "npm ci", "build": "npm run build", "output_directory": "dist" },
+  "routes": {
+    "/shift": { "to": "/index.html" },
+    "/training": { "to": "/index.html" }
+  }
+}
+

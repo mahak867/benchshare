@@ -1,0 +1,30 @@
+{
+  "release": "v14-candidate",
+  "status": "Static build verified locally. Check the production deployment separately.",
+  "baseCommit": "3db98f90e95420784467fc42a87d0f14abbf837f",
+  "filesSha256": {
+    "desk.css": "623737c90afc913b09b7eadd624bca00bdeb8f932151a8e0284aebb7af1d2a4a",
+    "desk.js": "24894cdab6ba579e67b96baada5a98e1c03c6306f47e3f642234f81b5527f05a",
+    "index.html": "2c321385564f8f9381b8ec16ace23cec32a71f75480c7329b812f6b352c7e77d",
+    "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc",
+    "plan.js": "4c1ef0a629c344c115e490e71b8db2c33500ef7e5bcbd776c1b15c76e2de32ab",
+    "shift.css": "e9d2a8fa2e4994fad8cece27b0f386df03f96dd665a31e9e4f7c74dfcaa9f56d",
+    "shift.js": "4289aec2cc185a21e5b5e1cc98d8268b8c9509d6f6a21e337bb4696db7919b71"
+  },
+  "archive": {
+    "name": "BenchShare-Amplify-v14.zip",
+    "sha256": "1ac5cee4a5658744accb2995753cffa7d3da90f08414433bd4f48065808e1e0d"
+  },
+  "gzipStartupBytes": 17861,
+  "gzipStartupBudget": 18000,
+  "gzipOptionalBytes": 5718,
+  "localChecks": {
+    "sourceTests": 110,
+    "repeatedControllerTestsOnDist": 29,
+    "syntheticShifts": 16384,
+    "exhaustiveSmallCases": 14641,
+    "toolkitFiles": 101,
+    "backendTests": "Mock and fixture only",
+    "humanPilot": false
+  }
+}

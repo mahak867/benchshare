@@ -1,6 +1,10 @@
 .env
 .env.*
 node_modules/
+.amplify/
+.secrets/
+amplify.local.json
+.v14-verify/
 .agents/
 .vercel/
 .astro/
