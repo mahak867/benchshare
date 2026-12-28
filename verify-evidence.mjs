@@ -61,7 +61,7 @@ function main() {
     ['release','RELEASE-EVIDENCE.json'],
     ['production-snapshot','RELEASE-EVIDENCE.json'],
     ['candidate','CANDIDATE-EVIDENCE.json'],
-    ...[9,10,11,12,13].map(v=>['candidate-v'+v,'V'+v+'-CANDIDATE-EVIDENCE.json'])
+    ...[9,10,11,12,13,14].map(v=>['candidate-v'+v,'V'+v+'-CANDIDATE-EVIDENCE.json'])
   ]);
   if (op!=='toolkit'&&!inventory.has(op))
     throw new Error('Use node verify-evidence.mjs toolkit|'+[...inventory.keys()].join('|'));

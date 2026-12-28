@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-function simulate(search='',root=process.env.BENCHSHARE_CHECK_DIST==='1'?'dist':'public'){
+function simulate(search='',root=process.env.BENCHSHARE_CHECK_DIST==='1'?'dist':'public',pathname='/'){
  const html=fs.readFileSync(root+'/index.html','utf8'),els={};
  for(const [,id] of html.matchAll(/id="([^"]+)"/g))els[id]={id,focus(){if(!this.disabled)els.activeElement=this}};
  for(const id of ['summary','queueStats']){
@@ -31,7 +31,7 @@ function simulate(search='',root=process.env.BENCHSHARE_CHECK_DIST==='1'?'dist':
  click(){els.downloads.push({filename:this.download,blob:objectUrls.get(this.href)})}
  }:({
  set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs;els.ticketMarkup[id]=v;this.remove=els.removers[id]={focus(){els.activeElement=this}}},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector(selector){return selector==='button'?this.remove:{focus(){}}}})};
- const context=vm.createContext({document,location:{search},Blob,URL,setTimeout:callback=>callback()});
+ const context=vm.createContext({document,location:{search,pathname},Blob,URL,setTimeout:callback=>callback()});
  for(const name of ['match','desk'])vm.runInContext(fs.readFileSync(root+'/'+name+'.js','utf8'),context);
  return els;
 }
@@ -438,4 +438,19 @@ test('risk cue follows the editable queue and never recommends a start on a tie 
   for(const id of [1,2,3])d.removers['why'+id].onclick();
   assert.doesNotMatch(d['impact-title'].textContent,/Protect/);
   assert.equal(d.total.textContent,'0 of 0 tickets / 0 planned run min');
+});
+
+test('Shift preview disables on hold, start change, station change and invalid times',()=>{
+ const d=simulate();
+ assert.equal(d.shift.disabled,false);
+ d.early.onclick();assert.equal(d.shift.disabled,true);
+ d.reset.onclick();d.station.oninput();assert.equal(d.shift.disabled,true);
+ d.reset.onclick();d.start.value='13:50';d.start.oninput();assert.equal(d.shift.disabled,true);
+ d.reset.onclick();d.end.value='';d.end.oninput();assert.equal(d.shift.disabled,true);
+});
+test('Amplify training shortcut preserves the one-minute preset',()=>{
+ const d=simulate('',undefined,'/training');
+ assert.equal(d.future.open,true);
+ assert.match(d.summary.innerHTML,/Offer ticket T2/);
+ assert.equal(d.total.textContent,simulate('?demo=minute').total.textContent);
 });

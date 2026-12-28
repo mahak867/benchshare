@@ -1,0 +1,64 @@
+/* Workshop ledger. The two bars share a scale, with the longer run filling the rail. */
+#shift-sheet {
+  --pad-sheet: clamp(16px,4vw,36px);
+  background: var(--surface-panel); color: var(--text-primary);
+  width: min(740px,96vw); max-width: 96vw; max-height: 94dvh; padding: 0;
+  border: 1px solid var(--border-control); border-radius: 12px;
+  box-shadow: 0 25px 95px #0009; overflow: auto; overscroll-behavior: contain;
+  line-height: 1.45; font-size: 15px;
+}
+#shift-sheet::backdrop { background: rgb(4 11 9 / 80%) }
+body:has(#shift-sheet[open]) { overflow: hidden }
+#shift-sheet :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px }
+#shift-sheet h2:focus { outline: none }
+.ss-head, .ss-actions { display:flex; align-items:center; gap: 10px; flex-wrap:wrap }
+.ss-head { justify-content:space-between; padding:18px var(--pad-sheet) 15px; border-bottom:1px solid var(--border-subtle) }
+.ss-head h2 { font-size:clamp(22px,4vw,30px); margin:4px 0 0 }
+#ss-label { font: 600 12px/1.4 var(--font-mono); letter-spacing:.075em; text-transform:uppercase; color:var(--status-setup) }
+.ss-wrap { padding:16px var(--pad-sheet) 24px }
+.ss-intro, .ss-note, #ss-help { color:var(--text-secondary); overflow-wrap:anywhere }
+#ss-answer { margin:18px 0 14px; font:650 clamp(24px,4vw,36px)/1.08 var(--font-display); letter-spacing:-.033em; color:var(--accent) }
+#ss-bars > div { display:grid; grid-template-columns: 100px 1fr 145px; align-items:center; min-height:30px; gap:14px }
+#ss-bars div div { background:var(--surface-sunken); height:12px }
+#ss-bars i { display:block; height:100%; background:var(--status-setup); transform-origin:left }
+#ss-bars div:last-child i { background:var(--accent) }
+#ss-bars b { text-align:right; font:600 14px/1.4 var(--font-mono) }
+#ss-trade { padding:10px 16px; margin:14px 0 16px; border-inline-start:3px solid var(--status-hold); background:var(--surface-sunken); overflow-wrap:anywhere }
+#ss-trade strong { color: var(--status-hold); display:block; margin-bottom:3px }
+#shift-sheet table { border-collapse:collapse; width:100%; table-layout:fixed; text-align:left; font-size:15px }
+#shift-sheet caption { text-align:left; font-weight:650; margin-bottom:6px }
+#shift-sheet :is(th,td) { border-bottom:1px solid var(--border-subtle); padding:7px 6px 7px 0; vertical-align:top; overflow-wrap:anywhere }
+#shift-sheet tbody th { font-weight:500; font-family:var(--font-mono) }
+#shift-sheet small, #shift-sheet thead th { color:var(--text-secondary); font:500 13px/1.4 var(--font-body) }
+#shift-sheet small { display:block; margin-top:2px }
+#shift-sheet tbody td:last-child { color:var(--accent); font-weight:600 }
+.ss-note { margin:12px 0 16px; font-size:14px }
+#ss-save { margin-inline-start:auto }
+#ss-save,#ss-apply { background:var(--accent); color:var(--accent-ink); border-color:var(--accent) }
+#ss-editor { border-top:1px solid var(--border-subtle); margin-top:16px; padding-block:14px }
+#ss-editor label { display:block; color:var(--text-primary); font-weight:600; margin:10px 0 5px }
+#ss-data { display:block; width:100%; margin:12px 0; resize:vertical; padding:12px; font:16px/1.5 var(--font-mono); background:var(--surface-sunken); color:var(--text-primary); border:1px solid var(--border-interactive) }
+#ss-error { color:var(--status-error); margin-bottom:12px }
+@media(max-width:600px) {
+  #ss-bars > div { grid-template-columns:1fr auto; gap:5px; margin-bottom:12px }
+  #ss-bars div div { grid-column:1/-1; grid-row:2 }
+  #shift-sheet table { font-size:14px }
+  #shift-sheet small,#shift-sheet thead th { font-size:12px }
+  .ss-actions button { flex:1 1 140px }
+  .ss-head { gap:8px }
+  .ss-head > div { flex:1 }
+  #ss-label { font-size:11px }
+  #shift-sheet tbody th { font-family:var(--font-body) }
+}
+@keyframes unfold { from { transform:translateY(8px); opacity:.35 } to { transform:none; opacity:1 } }
+@keyframes span-rail { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+#shift-sheet[open] { animation:unfold 175ms var(--ease-out) }
+#ss-bars i { animation:span-rail 280ms var(--ease-out) }
+@media (prefers-reduced-motion: reduce) {
+  #shift-sheet[open],#ss-bars i { animation:none }
+}
+@media (forced-colors: active) {
+  #ss-bars i { background:Highlight!important; forced-color-adjust:none }
+  #shift-sheet :focus-visible { outline-color:Highlight }
+}
+

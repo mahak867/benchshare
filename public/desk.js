@@ -292,6 +292,9 @@ function update(resetDelay=false,editedTicket=null){
   renderedDecisionKey=decisionKey;
   showPolicies(r);
   showFuture(fields,r);
+  const shift=by('shift');
+  shift.disabled=!!(r.error||r.hold);
+  shift.onclick=()=>openPlan({fields,r,times:gapIds.map(id=>by(id).value),download});
   const fits=r.rows?.filter(j=>j.reason==='Fits').length||0;
   const pending=queue.filter(j=>!j.ready).length;
   const stats='<div><strong>'+queue.length+'</strong><span>Waiting</span></div><div><strong>'+pending+'</strong><span>Need staff checks</span></div><div><strong>'+(r.error?'-':fits)+'</strong><span>Ready and fit by time'+(r.hold?' (on hold)':'')+'</span></div>';
@@ -321,6 +324,35 @@ function update(resetDelay=false,editedTicket=null){
   by('capture').disabled=!decision||pins.length>=3;
 }
 by('receipt').onclick=()=>{if(decision)download('decision',by('receipt-text').textContent)};
+let loading=false,showDemo=false;
+async function openPlan(input){
+  const button=by('shift');
+  if(loading||button.disabled)return;
+  if(globalThis.shiftView&&globalThis.BenchPlan&&by('sheet-style')?.sheet){
+    globalThis.shiftView(input,showDemo);
+    showDemo=false;
+    return;
+  }
+  loading=true;
+  button.textContent='Opening shift...';
+  try{
+    await Promise.all(['plan.js','shift.js','shift.css'].map(file=>new Promise((resolve,reject)=>{
+      const css=file.endsWith('.css'),el=document.createElement(css?'link':'script');
+      if(css){el.rel='stylesheet';el.id='sheet-style';}
+      el[css?'href':'src']=file+'?v=14';
+      el.onload=resolve;el.onerror=reject;
+      document.head.append(el);
+    })));
+    button.textContent='Compare a shift';
+    loading=false;
+    if(!globalThis.shiftView||!globalThis.BenchPlan||!by('sheet-style')?.sheet)throw Error();
+    if(!button.disabled)button.onclick();
+  }catch{
+    loading=false;
+    by('sheet-style')?.remove();
+    button.textContent='Could not open shift. Retry';
+  }
+}
 function download(name,text){
   const a=document.createElement('a');
   a.download='benchshare-'+name+'.txt';
@@ -371,12 +403,14 @@ for(const el of document.querySelectorAll('.window-panel input,.window-panel sel
 // A startup failure may leave partial DOM writes: turn them back into a neutral desk.
 const startupGates=['examples','reset','desk-actions','window','line','comparison','receipt-preview','policy-lens','future'];
 try {
-  if(globalThis.location?.search==='?demo=minute')loadExample('minute');else draw();
+  if(globalThis.location?.search==='?demo=minute'||globalThis.location?.pathname==='/training')loadExample('minute');else draw();
   drawPins();
   for(const id of startupGates)by(id).inert=false;
+  if(globalThis.location?.search==='?demo=shift'||globalThis.location?.pathname==='/shift'){showDemo=true;by('shift').onclick();}
 } catch(error) {
   for(const id of startupGates)by(id).inert=true;
   decision=null;snapshot='';pins=[];
+  by('shift').disabled=true;
   by('delay-tool').hidden=true;
   by('future').hidden=true;
   by('stress').disabled=by('stressA').disabled=true;
