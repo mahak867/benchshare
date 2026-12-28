@@ -126,6 +126,7 @@ function showPolicies(result) {
 const gapIds=['fromA','toA','fromB','toB'];
 function projectGaps(fields,current,times,late=false){
   if(current.error||current.hold)return null;
+  if(late===true)late='B';
   const cost=fields.setup+fields.clean;
   let line=current.rows.filter(j=>j!==current.pick);
   const need=j=>j.run+cost;
@@ -140,7 +141,7 @@ function projectGaps(fields,current,times,late=false){
     const booked=minute(from);
     if(!(booked>=minute(after)&&minute(to)>booked))
       return {hint,error:'Gap '+name+' needs two same-day times. Start at or after '+after+' and end later.'};
-    const start=booked+Number(late&&name==='B'),size=minute(to)-start;
+    const start=booked+Number(late===name),size=minute(to)-start;
     const ticket=line.find(j=>ready(j)&&need(j)<=size);
     const waiting=line.find(ready);
     const miss=waiting?need(waiting)-size:0;
@@ -164,18 +165,56 @@ function projectGaps(fields,current,times,late=false){
     pending.length?pending.length+' tickets need checks or estimates.':'All tickets fit across the preview.';
   const route=fit?' / fits at '+fit.setupAt:'';
   const jobs=[current.pick,...slots.map(s=>s?.ticket)].filter(Boolean);
-  const total=jobs.length+' of '+current.rows.length+' tickets / '+jobs.reduce((n,j)=>n+j.run,0)+' planned run min';
-  return {slots,hint:hint+route,note,line,total};
+  const run=jobs.reduce((n,j)=>n+j.run,0),count=jobs.length;
+  const total=count+' of '+current.rows.length+' tickets / '+run+' planned run min';
+  return {slots,hint:hint+route,note,line,total,run,count};
+}
+// Compare two independent delays against the same on-time queue. Equal
+// totals can hide a ticket moving between openings, so name each change.
+function describeChange(base,selected,scenarios,late){
+  const label=(s,i)=>s.slots[i]?.ticket?'T'+s.slots[i].ticket.id:'no job';
+  const names=['A','B'];
+  if(!late)return scenarios.map((s,i)=>{
+    if(!s)return '';
+    const diff=s.run-base.run;
+    return names[i]+' +1 min / '+(diff>0?'+':'')+diff+' run min';
+  }).filter(Boolean).join('  |  ');
+  const changes=names.flatMap((name,i)=>{
+    const was=label(base,i),now=label(selected,i);
+    return was===now?[]:[name+' changes from '+was+' to '+now];
+  });
+  return (changes.join('. ')||'Same tickets in both plans')+'. Current decision unchanged.';
 }
 function showFuture(fields,r){
   const panel=by('future'),save=by('handover'),status=by('remaining');
-  const stress=by('stress');
+  const toggles=[by('stressA'),by('stress')];
   let late=false;
   const updateGaps=()=>{
-    const p=projectGaps(fields,r,gapIds.map(id=>by(id).value),late);
-    stress.disabled=!p?.slots?.[1];
-    stress.setAttribute('aria-pressed',String(late));
-    stress.textContent=late?'Undo 1 min delay':'Delay B by 1 min';
+    const times=gapIds.map(id=>by(id).value);
+    const base=projectGaps(fields,r,times);
+    const scenarios=['A','B'].map((name,i)=>{
+      const button=toggles[i],slot=base?.slots?.[i];
+      button.disabled=!slot;
+      button.setAttribute('aria-pressed',String(late===name));
+      button.textContent=late===name?'Restore '+slot.from:'Delay '+name+' by 1 min';
+      button.onclick=()=>{if(slot){late=late===name?false:name;updateGaps()}};
+      return slot?projectGaps(fields,r,times,name):null;
+    });
+    const p=late?scenarios[late==='A'?0:1]:base;
+    by('comparison-time').hidden=!base?.slots;
+    let title='',detail='';
+    if(base?.slots){
+      const atRisk=scenarios.map(s=>s?base.run-s.run:0);
+      const most=atRisk.indexOf(Math.max(...atRisk));
+      const key=base.slots[most];
+      title=late?'Gap '+late+' / '+base.run+' to '+p.run+' run min':
+        !atRisk.some(n=>n>0)?'No run minutes lost to a 1 min delay':
+        atRisk[0]===atRisk[1]?'Both starts carry the same risk':
+        'Protect the '+key.setupAt+' start for T'+key.ticket.id;
+      detail=describeChange(base,p,scenarios,late);
+    }
+    for(const [id,value] of [['impact-title',title],['impact-detail',detail]])
+      if(by(id).textContent!==value)by(id).textContent=value;
     panel.hidden=!p;
     if(!p)panel.open=false;
     by('need').textContent=p?.hint||'';
@@ -185,21 +224,20 @@ function showFuture(fields,r){
       const bar=slot?.ticket?[fields.setup,slot.ticket.run,fields.clean,slot.spare].map(n=>'<i style="flex:'+n+'"></i>').join(''):'';
       const html=slot?'<b>'+slot.title+'</b>'+slot.detail+(bar?'<span class="strip" aria-hidden="true">'+bar+'</span>':''):'';
       if(by(id).innerHTML!==html)by(id).innerHTML=html;
-      if(slot)lines.push((late&&i===1?'Delayed 1 min / ':'')+slot.from+'-'+slot.to+' / '+slot.title+' / '+slot.detail);
+      if(slot)lines.push((late===(i?'B':'A')?'Delayed 1 min / ':'')+slot.from+'-'+slot.to+' / '+slot.title+' / '+slot.detail);
     }
     const total=p?.total||'';
     if(by('total').textContent!==total)by('total').textContent=total;
-    const result=(late?'Gap B starts 1 min late. ':'')+(p?.error||p?.note||'');
+    const result=(late?'Gap '+late+' starts 1 min late. ':'')+(p?.error||p?.note||'');
     if(status.textContent!==result)status.textContent=result;
     save.disabled=!p?.slots;
     save.onclick=save.disabled?null:()=>download('shift-preview',[
       'BenchShare | Fictional shift / '+fields.station,by('assume').textContent,
       'Current '+fields.now+'-'+fields.end+' / '+(r.pick?'T'+r.pick.id+' assumed complete by '+r.finish:'No fit'),
-      'Setup '+fields.setup+' min / cleanup '+fields.clean+' min per job',...lines,total,result,
+      'Setup '+fields.setup+' min / cleanup '+fields.clean+' min per job',title,detail,...lines,total,result,
       ...p.line.map(j=>'Waiting T'+j.id+' / '+(j.ready&&j.reason!=='Check estimate'?(j.run+fields.setup+fields.clean)+' min needed':j.reason))
     ].join('\n'));
   };
-  stress.onclick=()=>{if(!stress.disabled){late=!late;updateGaps()}};
   for(const id of gapIds)by(id).oninput=()=>{late=false;updateGaps()};
   updateGaps();
 }
@@ -301,6 +339,7 @@ function loadExample(kind,restoreFocus=false){
   if(kind==='grace')by('now').value='14:14';
   if(kind==='tight')by('end').value='14:22';
   queue=seed();next=4;
+  if(kind==='minute'){queue[1].ready=true;by('future').open=true}
   if(kind==='handoffs'){
     by('end').value='15:05';
     queue=[{id:1,run:40,ready:true},{id:2,run:25,ready:true},{id:3,run:10,ready:true}];
@@ -310,6 +349,7 @@ function loadExample(kind,restoreFocus=false){
   draw();
   if(restoreFocus)by('examples-toggle').focus();
 }
+by('example-minute').onclick=()=>{loadExample('minute');by('stress').focus()};
 by('example-fit').onclick=()=>loadExample('fit',true);
 by('example-grace').onclick=()=>loadExample('grace',true);
 by('example-tight').onclick=()=>loadExample('tight',true);
@@ -331,14 +371,15 @@ for(const el of document.querySelectorAll('.window-panel input,.window-panel sel
 // A startup failure may leave partial DOM writes: turn them back into a neutral desk.
 const startupGates=['examples','reset','desk-actions','window','line','comparison','receipt-preview','policy-lens','future'];
 try {
-  draw();drawPins();
+  if(globalThis.location?.search==='?demo=minute')loadExample('minute');else draw();
+  drawPins();
   for(const id of startupGates)by(id).inert=false;
 } catch(error) {
   for(const id of startupGates)by(id).inert=true;
   decision=null;snapshot='';pins=[];
   by('delay-tool').hidden=true;
   by('future').hidden=true;
-  by('stress').disabled=true;
+  by('stress').disabled=by('stressA').disabled=true;
   by('handover').disabled=true;
   by('handover').onclick=null;
   by('policy-lens').hidden=true;

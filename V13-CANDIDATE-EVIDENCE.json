@@ -1,0 +1,26 @@
+{
+  "release": "v13-candidate",
+  "status": "Local review build. No deployment.",
+  "productionRelease": "v11",
+  "deploymentId": null,
+  "baseCommit": "92f942c56dc3af8828ea76569060ca53d4f27272",
+  "filesSha256": {
+    "desk.css": "623737c90afc913b09b7eadd624bca00bdeb8f932151a8e0284aebb7af1d2a4a",
+    "desk.js": "6227dd9209c33baf5da33a53fc1ed0857fceacc1ab4b53c055c36150856d6f4e",
+    "index.html": "91df28f87a1b105ac105fc4a2e663551f6972a338c5289e3055d3e48a7d3bf23",
+    "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc"
+  },
+  "archive": {
+    "name": "BenchShare-Amplify-v13-candidate.zip",
+    "sha256": "d6ea9e2f93357101baedd7c6560fd899612d7396270ce8c2d94d74dda34f56ec"
+  },
+  "gzipBytes": 17437,
+  "gzipBudgetBytes": 18000,
+  "localChecks": {
+    "sourceTests": 86,
+    "repeatedControllerTestsOnDist": 27,
+    "v12SyntheticPreviews": 2400,
+    "v13SyntheticProjections": 1296,
+    "scope": "Fictional inputs only. Queues, ticket changes and planned minutes are simulations."
+  }
+}

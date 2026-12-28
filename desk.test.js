@@ -1,13 +1,13 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-function simulate(root=process.env.BENCHSHARE_CHECK_DIST==='1'?'dist':'public'){
+function simulate(search='',root=process.env.BENCHSHARE_CHECK_DIST==='1'?'dist':'public'){
  const html=fs.readFileSync(root+'/index.html','utf8'),els={};
  for(const [,id] of html.matchAll(/id="([^"]+)"/g))els[id]={id,focus(){if(!this.disabled)els.activeElement=this}};
  for(const id of ['summary','queueStats']){
  let value='';els[id].writes=0;
  Object.defineProperty(els[id],'innerHTML',{get(){return value},set(v){value=v;this.writes++}});
  }
- els.stress.setAttribute=(key,value)=>els.stress[key]=value;
+ for(const id of ['stress','stressA'])els[id].setAttribute=(key,value)=>els[id][key]=value;
  Object.assign(els.delay,{attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});
  els['delay-ruler'].style={setProperty(){}};
  for(const id of ['delay-result','ticket-feedback']){
@@ -31,7 +31,7 @@ function simulate(root=process.env.BENCHSHARE_CHECK_DIST==='1'?'dist':'public'){
  click(){els.downloads.push({filename:this.download,blob:objectUrls.get(this.href)})}
  }:({
  set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs;els.ticketMarkup[id]=v;this.remove=els.removers[id]={focus(){els.activeElement=this}}},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector(selector){return selector==='button'?this.remove:{focus(){}}}})};
- const context=vm.createContext({document,Blob,URL,setTimeout:callback=>callback()});
+ const context=vm.createContext({document,location:{search},Blob,URL,setTimeout:callback=>callback()});
  for(const name of ['match','desk'])vm.runInContext(fs.readFileSync(root+'/'+name+'.js','utf8'),context);
  return els;
 }
@@ -365,4 +365,77 @@ test('ready changes flow through both later windows without double counting',()=
   assert.match(d.outA.innerHTML,/No ready fit/);
   assert.match(d.outB.innerHTML,/T3 .*16:36/);
   assert.match(d.remaining.textContent,/T1 still needs a 51 min slot/);
+});
+
+test('one-minute link loads only the fictional case and reports alternative delays separately',async()=>{
+  const d=simulate('?demo=minute');
+  assert.equal(d.future.open,true);
+  const receipt=d['receipt-text'].textContent;
+  assert.match(receipt,/Offer ticket T2/);
+  assert.equal(d.total.textContent,'3 of 3 tickets / 80 planned run min');
+  assert.equal(d['impact-title'].textContent,'Protect the 16:00 start for T1');
+  assert.match(d['impact-detail'].textContent,/A \+1 min \/ -25.*B \+1 min \/ -40/);
+  d.stressA.onclick();
+  assert.match(d['impact-title'].textContent,/A \/ 80 to 55/);
+  assert.match(d['impact-detail'].textContent,/A changes from T3 to no job/);
+  assert.equal(d.stressA.textContent,'Restore 15:15');
+  d.stress.onclick();
+  assert.equal(d.stressA['aria-pressed'],'false');
+  assert.match(d['impact-title'].textContent,/B \/ 80 to 40/);
+  assert.match(d['impact-detail'].textContent,/B changes from T1 to no job/);
+  d.handover.onclick();
+  const text=await d.downloads[0].blob.text();
+  assert.match(text,/B \/ 80 to 40/);
+  assert.equal((text.match(/Delayed 1 min/g)||[]).length,1);
+  assert.doesNotMatch(text,/A \/ 80 to/);
+  d.stress.onclick();
+  assert.equal(d.total.textContent,'3 of 3 tickets / 80 planned run min');
+  assert.equal(d['receipt-text'].textContent,receipt);
+  d.reset.onclick();
+  assert.match(d.summary.innerHTML,/Offer ticket T3/);
+  assert.equal(d.future.open,false);
+  assert.match(simulate('?demo=minute&ready=1').summary.innerHTML,/Offer ticket T3/);
+});
+test('time comparisons clear on errors and omit absent slots, even after a pinned replay',()=>{
+  const d=simulate();
+  d.capture.onclick();d['example-minute'].onclick();
+  assert.match(d.pins.innerHTML,/Offer ticket T3/);
+  assert.equal(d.activeElement,d.stress);
+  d.stressA.onclick();d.fromA.value='';d.fromA.oninput();
+  assert.equal(d['comparison-time'].hidden,true);
+  assert.equal(d['impact-title'].textContent,'');
+  assert.equal(d.stressA.disabled,true);
+  assert.equal(d.handover.onclick,null);
+  d.toA.value='';d.toA.oninput();
+  assert.equal(d['comparison-time'].hidden,false);
+  assert.doesNotMatch(d['impact-detail'].textContent,/A \+1 min/);
+  assert.equal(d.stressA.disabled,true);
+  assert.equal(d.stress.disabled,false);
+  d.stress.onclick();d.early.onclick();
+  assert.equal(d.future.hidden,true);
+  assert.equal(d['impact-detail'].textContent,'');
+  assert.equal(d.handover.disabled,true);
+});
+test('an equal run total still names a handoff change in both later gaps',()=>{
+  const d=simulate('?demo=minute');
+  d.toA.value='16:05';d.fromB.value='16:05';d.toB.value='16:55';d.toA.oninput();
+  d.stressA.onclick();
+  assert.match(d['impact-title'].textContent,/80 to 80/);
+  assert.match(d['impact-detail'].textContent,/A changes from T1 to T3.*B changes from T3 to T1/);
+  assert.equal(d.need.textContent,'T1 needs 50 min / fits at 16:05');
+});
+
+test('risk cue follows the editable queue and never recommends a start on a tie or missing job',()=>{
+  const d=simulate('?demo=minute');
+  d.toB.value='16:51';d.toB.oninput();
+  assert.equal(d['impact-title'].textContent,'Protect the 15:15 start for T3');
+  d.toA.value='15:51';d.toA.oninput();
+  assert.match(d['impact-title'].textContent,/No run minutes lost/);
+  d.toA.value='15:50';d.toB.value='16:35';
+  const estimate=d.ticketInputs.why1[0];estimate.valueAsNumber=25;estimate.oninput();
+  const t2=d.ticketInputs.why2[0];t2.valueAsNumber=25;t2.oninput();
+  assert.match(d['impact-title'].textContent,/same risk/);
+  for(const id of [1,2,3])d.removers['why'+id].onclick();
+  assert.doesNotMatch(d['impact-title'].textContent,/Protect/);
+  assert.equal(d.total.textContent,'0 of 0 tickets / 0 planned run min');
 });

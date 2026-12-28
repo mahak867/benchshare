@@ -299,13 +299,13 @@ input#delay {
   color: var(--text-secondary); font-size: 13px;
 }
 .gap p { border-left: 2px solid var(--status-setup); padding-left: 14px; font-size: 14px }
-#stress { grid-column: 4; grid-row: 1; min-width: 150px }
+.impact { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 16px 0; border-bottom: 1px solid var(--border-subtle) }
+#comparison-time { flex: 1 1 350px }
+#impact-title { font: 600 clamp(18px,2vw,24px)/1.25 var(--font-display) }
+#impact-detail { margin-top: 5px; font: 14px/1.5 var(--font-mono); color: var(--status-setup) }
+.impact button { border-color: var(--status-setup); min-width: 145px }
+.impact button[aria-pressed=true] { background: var(--status-hold); color: var(--accent-ink) }
 .gaps .notes { margin-top: 12px; display: flex; gap: 12px }
-@media (min-width: 921px) {
-  .gap { grid-template-columns: 155px 155px 1fr 150px }
-  .gap p { grid-column: 3 }
-}
-#stress[aria-pressed=true] { color: var(--status-hold) }
 .gap b { display: block; color: var(--text-primary); font: 600 16px/1.6 var(--font-mono) }
 .strip { display: flex; height: 5px; margin-top: 7px; gap: 1px }
 .strip i { background: var(--status-setup) }
@@ -313,13 +313,12 @@ input#delay {
 .strip i:nth-child(3) { background: var(--status-cleanup) }
 .strip i:last-child { background: var(--border-subtle) }
 #remaining { color: var(--status-setup); font-size: 14px }
-@media (max-width: 920px) {
-  #stress { grid-column: 1/-1; grid-row: auto; justify-self: start }
-}
 @media (max-width: 740px) {
   .gap { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
   #future summary { align-items: start; flex-wrap: wrap; justify-content: space-between }
   #need { order: 1; width: 100%; text-align: left }
+  #impact-detail { font-size: 13px; text-wrap: balance }
+  .impact button { flex: 1 1 120px; min-width: 0; padding-inline: 6px }
   .gap b { font-size: 14px }
   .gap input[type=time] { padding-inline: 4px }
   .gap p { grid-column: 1 / -1 }
