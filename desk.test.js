@@ -1,18 +1,20 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-function simulate(){
- const html=fs.readFileSync('public/index.html','utf8'),els={};
+function simulate(root=process.env.BENCHSHARE_CHECK_DIST==='1'?'dist':'public'){
+ const html=fs.readFileSync(root+'/index.html','utf8'),els={};
  for(const [,id] of html.matchAll(/id="([^"]+)"/g))els[id]={id,focus(){if(!this.disabled)els.activeElement=this}};
  for(const id of ['summary','queueStats']){
  let value='';els[id].writes=0;
  Object.defineProperty(els[id],'innerHTML',{get(){return value},set(v){value=v;this.writes++}});
  }
+ els.stress.setAttribute=(key,value)=>els.stress[key]=value;
  Object.assign(els.delay,{attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});
  els['delay-ruler'].style={setProperty(){}};
  for(const id of ['delay-result','ticket-feedback']){
   let status='';els[id].writes=0;
   Object.defineProperty(els[id],'textContent',{get(){return status},set(v){status=v;this.writes++}});
  }
+ for(const [,id,value] of html.matchAll(/<input type="time" id="(\w+)"[^>]* value="([^"]+)"/g))Object.assign(els[id],{value,defaultValue:value});
  const inputs=[...html.matchAll(/<input id="(\w+)" type="(\w+)"[^>]* value="([^"]+)"/g)].map(([,id,type,value])=>els[id]={id,type,value,defaultValue:value,get valueAsNumber(){return Number(this.value)}});
  for(const id of ['station','release']){
  const options=[...html.split('id="'+id+'">')[1].split('</select>')[0].matchAll(/<option(?: value="([^"]+)")?[^>]*>([^<]+)/g)].map(m=>m[1]||m[2]);
@@ -30,7 +32,7 @@ function simulate(){
  }:({
  set innerHTML(v){const id=v.match(/id="(why\d+)"/)[1];els[id]={parentElement:this};this.inputs=[{},{}];els.ticketInputs[id]=this.inputs;els.ticketMarkup[id]=v;this.remove=els.removers[id]={focus(){els.activeElement=this}}},classList:{toggle(){}},querySelectorAll(){return this.inputs},querySelector(selector){return selector==='button'?this.remove:{focus(){}}}})};
  const context=vm.createContext({document,Blob,URL,setTimeout:callback=>callback()});
- for(const name of ['match','desk'])vm.runInContext(fs.readFileSync('public/'+name+'.js','utf8'),context);
+ for(const name of ['match','desk'])vm.runInContext(fs.readFileSync(root+'/'+name+'.js','utf8'),context);
  return els;
 }
 test('desk shortcuts, grace and reset',()=>{
@@ -303,4 +305,64 @@ test('removing a ticket keeps focus on a neighboring ticket, falling back to Add
  assert.equal(d.count.textContent,'0 / 50');
  assert.equal(d['delay-tool'].hidden,true);
  assert.match(d.summary.innerHTML,/No ready job fits/);
+});
+
+test('later gap rehearsal and separate handoff leave the offer, receipt, pins and first delay intact',async()=>{
+  const d=simulate();
+  d.capture.onclick();d.boundary.onclick();
+  const state=()=>[d.summary.innerHTML,d['receipt-text'].textContent,d.pins.innerHTML,d.delay.value,d['delay-result'].textContent];
+  const before=state();
+  assert.match(d.need.textContent,/T1 needs 50 min .*fits at 16:00/);
+  assert.match(d.outA.innerHTML,/T1 needs 15 more min/);
+  assert.match(d.outB.innerHTML,/T1 .*16:50/);
+  d.stress.onclick();
+  assert.equal(d.stress['aria-pressed'],'true');
+  assert.doesNotMatch(d.need.textContent,/fits at/);
+  assert.match(d.outB.innerHTML,/T1 needs 1 more min/);
+  assert.match(d.remaining.textContent,/50 min slot/);
+  d.handover.onclick();
+  const {filename,blob}=d.downloads.at(-1);
+  assert.equal(filename,'benchshare-shift-preview.txt');
+  assert.match(await blob.text(),/Delayed 1 min.*No ready fit.*1 more min/);
+  assert.match(await blob.text(),/Waiting T2 .*Staff checks pending/);
+  d.stress.onclick();d.handover.onclick();
+  assert.match(await d.downloads.at(-1).blob.text(),/T1 .*clear at 16:50/);
+  assert.deepEqual(state(),before);
+  d.receipt.onclick();
+  assert.equal(await d.downloads.at(-1).blob.text(),before[1]);
+});
+test('later gaps discard stale plans on overlap, hold, invalid current input and station switch',()=>{
+  const d=simulate();
+  d.future.open=true;d.stress.onclick();
+  d.fromB.value='15:49';d.fromB.oninput();
+  assert.equal(d.handover.disabled,true);assert.equal(d.handover.onclick,null);
+  assert.equal(d.total.textContent,'');
+  assert.equal(d.stress.disabled,true);assert.equal(d.stress['aria-pressed'],'false');
+  assert.match(d.remaining.textContent,/15:50/);
+  for(const id of ['outA','outB'])assert.equal(d[id].innerHTML,'');
+  d.fromB.value='15:50';d.fromB.oninput();assert.equal(d.handover.disabled,false);
+  d.early.onclick();
+  assert.equal(d.future.hidden,true);assert.equal(d.future.open,false);assert.equal(d.handover.onclick,null);
+  d.reset.onclick();
+  d.end.value='';d.end.oninput();assert.equal(d.future.hidden,true);
+  d.reset.onclick();d.station.oninput();
+  for(const id of ['fromA','toA','fromB','toB'])assert.equal(d[id].value,'');
+  d.release.value='cancel';d.release.oninput();
+  assert.equal(d.handover.disabled,true);assert.match(d.remaining.textContent,/at least one/);
+});
+test('ready changes flow through both later windows without double counting',()=>{
+  const d=simulate(),ready=d.ticketInputs.why2[1];
+  ready.checked=true;ready.onchange();
+  assert.match(d.summary.innerHTML,/Offer ticket T2/);
+  assert.match(d.outA.innerHTML,/T3 .*15:50/);
+  assert.match(d.outB.innerHTML,/T1 .*16:50/);
+  assert.match(d.remaining.textContent,/All tickets fit/);
+  assert.equal(d.total.textContent,'3 of 3 tickets / 80 planned run min');
+  d.stress.onclick();
+  assert.equal(d.total.textContent,'2 of 3 tickets / 40 planned run min');
+  d.clean.value='6';d.clean.oninput();
+  assert.equal(d.stress['aria-pressed'],'false');
+  assert.match(d.outA.innerHTML,/No ready fit/);
+  assert.match(d.outB.innerHTML,/T3 .*16:36/);
+  assert.match(d.remaining.textContent,/T1 still needs a 51 min slot/);
 });

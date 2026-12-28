@@ -1,3 +1,4 @@
+import { controllerBytes } from './controller-build.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
@@ -11,7 +12,7 @@ export const ROOT = fileURLToPath(new URL('.', import.meta.url));
 export const ASSETS = ['desk.css', 'desk.js', 'index.html', 'match.js'];
 export const BUDGET = 18_000;
 export const MATCHER_SHA = '9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc';
-export const GATES = ['examples', 'reset', 'desk-actions', 'window', 'line', 'comparison', 'receipt-preview', 'policy-lens'];
+export const GATES = ['examples', 'reset', 'desk-actions', 'window', 'line', 'comparison', 'receipt-preview', 'policy-lens', 'future'];
 // Pinned historical LF-byte digests from the v9 production workspace. Manifest
 // checks accept a Git CRLF checkout, without accepting changed JSON content.
 // Archived executable/assets and the actual matcher are still byte-exact.
@@ -126,7 +127,7 @@ export function verifySemanticMarkup(root) {
     assert.equal(requiredId(root,id).attrs.tabindex, '-1', `#${id} must support intentional focus`);
   }
   for (const id of ['summary','queueStats','pins']) assert.equal(requiredId(root,id).attrs['aria-live'],'polite');
-  for (const id of ['pin-status','delay-result','ticket-feedback']) assert.equal(requiredId(root,id).attrs.role,'status');
+  for (const id of ['pin-status','delay-result','ticket-feedback','outA','outB','projection']) assert.equal(requiredId(root,id).attrs.role,'status');
   assert.equal(requiredId(root,'delay').attrs.type,'range','Native keyboard-operable rehearsal slider required');
   assert.ok(all.some(n => n.tag === 'details' && classHas(n,'receipt-preview')), 'Receipt must remain a native disclosure');
   return { staticIds: ids.length, nativeControls: all.filter(n => ['input','button','select','summary'].includes(n.tag)).length };
@@ -141,7 +142,7 @@ export function verifyInitialMarkup(root) {
   assert.ok(!hasAttr(summary,'inert'), 'Initial status must be exposed to assistive technology');
   assert.ok(hasAttr(requiredId(root,'delay-tool'),'hidden'), 'Rehearsal must be hidden until result');
   for (const id of GATES) assert.ok(hasAttr(requiredId(root,id),'inert'), `#${id} must initially be inert`);
-  for (const id of ['receipt','capture','early','extend','add','clearPins']) {
+  for (const id of ['receipt','capture','early','extend','add','clearPins','handover','stress']) {
     assert.ok(hasAttr(requiredId(root,id),'disabled'), `#${id} must initially be disabled`);
   }
   for (const id of ['station','release','start','now','end','grace','setup','clean']) {
@@ -173,19 +174,19 @@ export function verifyOfflinePolicy(root, css, js) {
   }, 'V9 offline CSP must not be weakened');
   const scripts = all.filter(n => n.tag === 'script');
   assert.equal(scripts.length,2, 'Only the matcher and controller may ship as scripts');
-  assert.match(scripts[0].attrs.src ?? '', /^match\.js(?:\?v=11)?$/);
-  assert.match(scripts[1].attrs.src ?? '', /^desk\.js(?:\?v=11)?$/);
+  assert.match(scripts[0].attrs.src ?? '', /^match\.js(?:\?v=12)?$/);
+  assert.match(scripts[1].attrs.src ?? '', /^desk\.js(?:\?v=12)?$/);
   assert.ok(scripts.every(n => hasAttr(n,'defer') && !hasAttr(n,'async') && !nodeText(n)), 'Ordered deferred local scripts required');
   const links = all.filter(n => n.tag === 'link');
   assert.equal(links.length,1);
   assert.equal(links[0].attrs.rel,'stylesheet');
-  assert.match(links[0].attrs.href, /^desk\.css(?:\?v=11)?$/);
+  assert.match(links[0].attrs.href, /^desk\.css(?:\?v=12)?$/);
   for (const node of all) {
     assert.ok(!['iframe','embed','object','form','base','style'].includes(node.tag), `Unexpected element ${node.tag}`);
     for (const [name,value] of Object.entries(node.attrs)) {
       assert.ok(!/^on\w+/i.test(name), 'Inline JS event attributes violate script policy');
       if (['href','src','srcset','action','formaction','poster','xlink:href'].includes(name)) {
-        assert.match(value, /^(?:#[\w-]+|(?:desk\.css|match\.js|desk\.js)(?:\?v=11)?)$/, `Unexpected URL: ${name}`);
+        assert.match(value, /^(?:#[\w-]+|(?:desk\.css|match\.js|desk\.js)(?:\?v=12)?)$/, `Unexpected URL: ${name}`);
       }
     }
   }
@@ -266,7 +267,8 @@ export function verifyBuilt() {
     const stat = lstatSync(file);
     assert.ok(stat.isFile()&&!stat.isSymbolicLink(), `${name} is not a regular file`);
     const content = readFileSync(file);
-    if (name !== 'index.html') assert.equal(sha256(content),sha256(bytes('public/'+name)),`${name} does not match source`);
+    if (name === 'desk.js') assert.equal(sha256(content),sha256(controllerBytes(bytes('public/'+name))),'Built controller differs from compiled source');
+    else if (name !== 'index.html') assert.equal(sha256(content),sha256(bytes('public/'+name)),`${name} does not match source`);
     inventory[name] = { bytes:content.length, gzipBytes:gzipSync(content).length, sha256:sha256(content) };
   }
   const rawBytes = Object.values(inventory).reduce((sum,file)=>sum+file.bytes,0);

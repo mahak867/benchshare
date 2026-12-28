@@ -1,0 +1,43 @@
+#future { background: var(--surface-sunken); border-bottom: 1px solid var(--border-subtle); padding: 0 var(--pad) }
+#future summary { width: 100%; text-align: left; color: var(--status-setup); padding-block: 10px }
+#future small { margin-left: 8px; color: var(--text-secondary); font-weight: 500 }
+#total { font: 600 15px/1.6 var(--font-mono) }
+#need { margin-left: auto; font: 13px/1.4 var(--font-mono); text-align: right }
+.gaps { padding: 4px 0 16px }
+.gap {
+  display: grid; grid-template-columns: 155px 155px 1fr; align-items: center;
+  gap: 14px; padding-block: 12px; border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary); font-size: 13px;
+}
+.gap p { border-left: 2px solid var(--status-setup); padding-left: 14px; font-size: 14px }
+#stress { grid-column: 4; grid-row: 1; min-width: 150px }
+.gaps .notes { margin-top: 12px; display: flex; gap: 12px }
+@media (min-width: 921px) {
+  .gap { grid-template-columns: 155px 155px 1fr 150px }
+  .gap p { grid-column: 3 }
+}
+#stress[aria-pressed=true] { color: var(--status-hold) }
+.gap b { display: block; color: var(--text-primary); font: 600 16px/1.6 var(--font-mono) }
+.strip { display: flex; height: 5px; margin-top: 7px; gap: 1px }
+.strip i { background: var(--status-setup) }
+.strip i:nth-child(2) { background: var(--text-primary) }
+.strip i:nth-child(3) { background: var(--status-cleanup) }
+.strip i:last-child { background: var(--border-subtle) }
+#remaining { color: var(--status-setup); font-size: 14px }
+@media (max-width: 920px) {
+  #stress { grid-column: 1/-1; grid-row: auto; justify-self: start }
+}
+@media (max-width: 740px) {
+  .gap { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+  #future summary { align-items: start; flex-wrap: wrap; justify-content: space-between }
+  #need { order: 1; width: 100%; text-align: left }
+  .gap b { font-size: 14px }
+  .gap input[type=time] { padding-inline: 4px }
+  .gap p { grid-column: 1 / -1 }
+}
+@media (max-width: 359px) {
+  .gap { grid-template-columns: minmax(0,1fr) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #future[open] .gaps { animation: receipt-reveal 160ms var(--ease-out) both }
+}

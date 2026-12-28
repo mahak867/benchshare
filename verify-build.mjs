@@ -1,4 +1,5 @@
-import {readFileSync,copyFileSync,readdirSync,lstatSync} from 'node:fs';
+import {controllerBytes} from './controller-build.mjs';
+import {readFileSync,writeFileSync,copyFileSync,readdirSync,lstatSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const read = name => readFileSync(name,'utf8');
 const built = read('dist/index.html');
@@ -6,12 +7,13 @@ const fallback = read('public/index.html');
 const ids = html => [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.deepEqual(ids(built), ids(fallback));
 for (const name of ['desk.css','match.js','desk.js']) {
-  const url=name+'?v=11';
+  const url=name+'?v=12';
   assert.ok(built.includes('"'+url+'"') && fallback.includes('"'+url+'"'));
-  copyFileSync('public/'+name,'dist/'+name);
+  if(name==='desk.js')writeFileSync('dist/'+name,controllerBytes(read('public/'+name)));
+  else copyFileSync('public/'+name,'dist/'+name);
 }
 assert.ok(built.indexOf('match.js')<built.indexOf('desk.js'));
-console.log('Verified desk IDs and script order. Shared assets copied.');
+console.log('Verified desk IDs and script order. Controller minified and shared assets copied.');
 
 const expected=['desk.css','desk.js','index.html','match.js'];
 assert.deepEqual(readdirSync('dist').sort(),expected,'Only the four approved static files may ship');

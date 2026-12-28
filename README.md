@@ -1,5 +1,16 @@
 # BenchShare | Makerspace standby desk
 
+## V12 review build | What happens to the ticket we skipped?
+
+In the fictional workshop, the first job needs 50 minutes with setup and cleanup. The current window has 45. A shorter job can go now. The staff member still owes the first person a useful answer.
+
+1. Open **public/index.html** locally and mark T2 ready. T2 can run now. T1 keeps its place.
+2. Open **Find a later gap**. T3 fits at 15:15, then T1 fits exactly at 16:00. Three jobs total 80 planned run minutes.
+3. Click **Delay B by 1 min**. The 16:50 stop stays fixed. T1 no longer fits. Two jobs total 40 planned run minutes. The original offer and receipt stay intact.
+4. Download the separate **shift preview**. It lists pending tickets and the time they need. Undo the delay or edit the times to test another shift.
+
+The preview assumes staff can release each future opening and readiness stays unchanged. Staff must check both again. This is a same-day, one-job-per-gap rehearsal with fictional data. It neither reserves time nor ensures every long job will be served. [Reproduce the independent checks](V12-SHIFT.md) or [inspect the local build inventory](V12-CANDIDATE-EVIDENCE.json).
+
 > **V11 production (27 Dec 2026).** The staff-release basis and read-only strict ready FIFO / oldest feasible / max-run comparison are live at the public AWS Amplify URL. [V11 release evidence](V11-RELEASE-EVIDENCE.json) records production deployment `y9ah9vphif` and the reviewed source. The [judge replay](V11-JUDGE-REVIEW.md) explains the policy trade-off.
 
 > Historical V10 design review: [V10 Obsidian Workshop](V10-DESIGN-REVIEW.md) was the undeployed intermediate design; included in V11.
@@ -34,7 +45,7 @@ Production is deployed on AWS Amplify Gen 3 (us-east-1) via a prebuilt ZIP of `d
 
 ## Astro static build
 
-The desk layout and two components live in src. Edit those templates and run node check-source.mjs --sync to refresh the standalone HTML. Both versions use the same desk.css, match.js and desk.js. Motion runs only when the device allows it. Run npm test for markup parity and behavior, fixture, independent-oracle, synthetic-ablation and judge-replay test groups. With npm registry access run npm ci then npm run build. The command compiles Astro into dist, checks desk control IDs and script order, and copies the shared assets. Only use dist after a successful build and browser check. The standalone public folder remains usable without dependencies.
+Edit the layout, components and styles in `src` and run `node check-source.mjs --sync` for the standalone HTML and CSS. The public folder runs offline without installing dependencies. With Node 24 and npm, run `npm ci`, `npm test`, `npm run build`, `npm run verify:v12` and `npm run verify:candidate-v12`. Astro builds dist, which shares the same CSS and matcher with the offline desk. The build minifies the readable controller using the Rolldown version already locked by Astro. Verification checks its exact output, then replays the controller tests on dist. Motion respects device preferences.
 
 
 ## Product-quality comparison workflow (24 Dec)
@@ -99,7 +110,7 @@ See [JUDGE-QUICKSTART.md](JUDGE-QUICKSTART.md). Run `node judge-replay.mjs` with
 
 The [AWS Agent Toolkit installation manifest](SKILL-EVIDENCE.json) documents the upstream Amplify skill v3 files, installed manually in the local project. On 26 Dec 2026, all 87 originally installed files matched their recorded manifest. On 27 Dec, we verified all 87 against a pinned upstream commit, found 14 additional upstream reference files, installed those from that commit, and independently verified all 101 current files (99 skill files plus root LICENSE and NOTICE). The original build-time subset remains separately recorded; no claim that all 101 were installed during the earlier build. The installed local AWS CLI 2.34.32 does not offer the new `agent-toolkit` or `amplifygen3` command; we used the skill's documented prebuilt/static hosting pattern through the AWS Amplify Gen 3 console. We do not represent manual installation as an official CLI invocation. AWS acceptance of this installation proof is pending.
 
-See [Toolkit proof and applied skill decisions](TOOLKIT-PROOF.md). `npm run verify:toolkit` checks the local installation; `npm run verify:candidate-v11` verifies the four current built files against [V11-CANDIDATE-EVIDENCE.json](V11-CANDIDATE-EVIDENCE.json). The historical v8 inventory and command remain available as [CANDIDATE-EVIDENCE.json](CANDIDATE-EVIDENCE.json) and `npm run verify:candidate`. Run the latter only against the v8 build. `npm run verify:release` verifies the documented v7 production artifact inventory in [RELEASE-EVIDENCE.json](RELEASE-EVIDENCE.json); run it only against a v7 build, not the current v11 build. The exact four files from the archived v7 ZIP are also checked in at [releases/v7](releases/v7/), outside the Astro deployment directory. Open its index.html offline or run `npm run verify:production-snapshot` without rebuilding. The archived ZIP checksum and all four files were checked before extraction. This is an archived local deployment artifact, not a remote attestation. The current [v11 production record](V11-RELEASE-EVIDENCE.json) links the verified local v11 candidate hashes to the console-observed successful deployment and public workflow checks. No remote-byte attestation is claimed. All checks are read-only.
+See [Toolkit proof and applied skill decisions](TOOLKIT-PROOF.md). `npm run verify:toolkit` checks the local installation; `npm run verify:candidate-v11` verifies the four historical V11 files against [V11-CANDIDATE-EVIDENCE.json](V11-CANDIDATE-EVIDENCE.json). The historical v8 inventory and command remain available as [CANDIDATE-EVIDENCE.json](CANDIDATE-EVIDENCE.json) and `npm run verify:candidate`. Run the latter only against the v8 build. `npm run verify:release` verifies the documented v7 production artifact inventory in [RELEASE-EVIDENCE.json](RELEASE-EVIDENCE.json); run it only against a v7 build, not the V12 candidate. The exact four files from the archived v7 ZIP are also checked in at [releases/v7](releases/v7/), outside the Astro deployment directory. Open its index.html offline or run `npm run verify:production-snapshot` without rebuilding. The archived ZIP checksum and all four files were checked before extraction. This is an archived local deployment artifact, not a remote attestation. The current [v11 production record](V11-RELEASE-EVIDENCE.json) links the verified local v11 candidate hashes to the console-observed successful deployment and public workflow checks. No remote-byte attestation is claimed. All checks are read-only.
 
 ### V11 live release verification
 

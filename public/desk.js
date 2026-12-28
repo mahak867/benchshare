@@ -121,6 +121,88 @@ function showPolicies(result) {
   }).join(''));
   lens.hidden=false;
 }
+// Capacity preview only. Use the classified queue from the live decision.
+// Future windows never acquire release authority, even in the simulation.
+const gapIds=['fromA','toA','fromB','toB'];
+function projectGaps(fields,current,times,late=false){
+  if(current.error||current.hold)return null;
+  const cost=fields.setup+fields.clean;
+  let line=current.rows.filter(j=>j!==current.pick);
+  const need=j=>j.run+cost;
+  const ready=j=>j.ready===true&&j.reason!=='Check estimate';
+  const first=line.find(ready);
+  const hint=first?'T'+first.id+' needs '+need(first)+' min':'';
+  const slots=[];
+  let after=fields.end;
+  for(const [i,name] of ['A','B'].entries()){
+    const [from,to]=times.slice(i*2,i*2+2);
+    if(!from&&!to){slots.push(null);continue}
+    const booked=minute(from);
+    if(!(booked>=minute(after)&&minute(to)>booked))
+      return {hint,error:'Gap '+name+' needs two same-day times. Start at or after '+after+' and end later.'};
+    const start=booked+Number(late&&name==='B'),size=minute(to)-start;
+    const ticket=line.find(j=>ready(j)&&need(j)<=size);
+    const waiting=line.find(ready);
+    const miss=waiting?need(waiting)-size:0;
+    const short=miss>0?'T'+waiting.id+' needs '+miss+' more minute'+(miss===1?'':'s')+'. ':'';
+    const spare=ticket?size-need(ticket):size;
+    const title=ticket?'T'+ticket.id+' / '+ticket.run+' min run / clear at '+clock(start+need(ticket)):
+      !line.length?'Queue clear':waiting?'No ready fit':'Checks needed';
+    const detail=short+(ticket?'Setup '+clock(start)+(spare?' (latest '+clock(start+spare)+') / '+spare+' min spare':' / exact fit'):
+      clock(start)+' to '+to+' / '+size+' min available');
+    slots.push({from,to,ticket,title,detail,size,spare,setupAt:clock(start)});
+    if(ticket)line=line.filter(j=>j!==ticket);
+    after=to;
+  }
+  if(!slots.some(Boolean))return {hint,error:'Enter at least one later gap.'};
+  const next=line.find(ready);
+  const fit=first&&slots.find(s=>s?.ticket===first);
+  const pending=line.filter(j=>!ready(j));
+  const note=next?'T'+next.id+' still needs a '+need(next)+' min slot. Review separately.':
+    !current.rows.length?'No tickets in line.':
+    pending.length===1?'T'+pending[0].id+' / '+pending[0].reason+'.':
+    pending.length?pending.length+' tickets need checks or estimates.':'All tickets fit across the preview.';
+  const route=fit?' / fits at '+fit.setupAt:'';
+  const jobs=[current.pick,...slots.map(s=>s?.ticket)].filter(Boolean);
+  const total=jobs.length+' of '+current.rows.length+' tickets / '+jobs.reduce((n,j)=>n+j.run,0)+' planned run min';
+  return {slots,hint:hint+route,note,line,total};
+}
+function showFuture(fields,r){
+  const panel=by('future'),save=by('handover'),status=by('remaining');
+  const stress=by('stress');
+  let late=false;
+  const updateGaps=()=>{
+    const p=projectGaps(fields,r,gapIds.map(id=>by(id).value),late);
+    stress.disabled=!p?.slots?.[1];
+    stress.setAttribute('aria-pressed',String(late));
+    stress.textContent=late?'Undo 1 min delay':'Delay B by 1 min';
+    panel.hidden=!p;
+    if(!p)panel.open=false;
+    by('need').textContent=p?.hint||'';
+    const lines=[];
+    for(const [i,id] of ['outA','outB'].entries()){
+      const slot=p?.slots?.[i];
+      const bar=slot?.ticket?[fields.setup,slot.ticket.run,fields.clean,slot.spare].map(n=>'<i style="flex:'+n+'"></i>').join(''):'';
+      const html=slot?'<b>'+slot.title+'</b>'+slot.detail+(bar?'<span class="strip" aria-hidden="true">'+bar+'</span>':''):'';
+      if(by(id).innerHTML!==html)by(id).innerHTML=html;
+      if(slot)lines.push((late&&i===1?'Delayed 1 min / ':'')+slot.from+'-'+slot.to+' / '+slot.title+' / '+slot.detail);
+    }
+    const total=p?.total||'';
+    if(by('total').textContent!==total)by('total').textContent=total;
+    const result=(late?'Gap B starts 1 min late. ':'')+(p?.error||p?.note||'');
+    if(status.textContent!==result)status.textContent=result;
+    save.disabled=!p?.slots;
+    save.onclick=save.disabled?null:()=>download('shift-preview',[
+      'BenchShare | Fictional shift / '+fields.station,by('assume').textContent,
+      'Current '+fields.now+'-'+fields.end+' / '+(r.pick?'T'+r.pick.id+' assumed complete by '+r.finish:'No fit'),
+      'Setup '+fields.setup+' min / cleanup '+fields.clean+' min per job',...lines,total,result,
+      ...p.line.map(j=>'Waiting T'+j.id+' / '+(j.ready&&j.reason!=='Check estimate'?(j.run+fields.setup+fields.clean)+' min needed':j.reason))
+    ].join('\n'));
+  };
+  stress.onclick=()=>{if(!stress.disabled){late=!late;updateGaps()}};
+  for(const id of gapIds)by(id).oninput=()=>{late=false;updateGaps()};
+  updateGaps();
+}
 function update(resetDelay=false,editedTicket=null){
   const priorReason=editedTicket===null?null:by('why'+editedTicket).textContent;
   const fields={};
@@ -171,6 +253,7 @@ function update(resetDelay=false,editedTicket=null){
   }
   renderedDecisionKey=decisionKey;
   showPolicies(r);
+  showFuture(fields,r);
   const fits=r.rows?.filter(j=>j.reason==='Fits').length||0;
   const pending=queue.filter(j=>!j.ready).length;
   const stats='<div><strong>'+queue.length+'</strong><span>Waiting</span></div><div><strong>'+pending+'</strong><span>Need staff checks</span></div><div><strong>'+(r.error?'-':fits)+'</strong><span>Ready and fit by time'+(r.hold?' (on hold)':'')+'</span></div>';
@@ -199,18 +282,20 @@ function update(resetDelay=false,editedTicket=null){
   refreshReceipt();
   by('capture').disabled=!decision||pins.length>=3;
 }
-by('receipt').onclick=()=>{
-  if(!decision)return;
+by('receipt').onclick=()=>{if(decision)download('decision',by('receipt-text').textContent)};
+function download(name,text){
   const a=document.createElement('a');
-  a.download='benchshare-decision.txt';
-  a.href=URL.createObjectURL(new Blob([by('receipt-text').textContent],{type:'text/plain'}));
+  a.download='benchshare-'+name+'.txt';
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
+}
 by('add').onclick=()=>{queue.push({id:next++,run:15,ready:false});draw();by('queue').lastChild.querySelector('input').focus()};
 by('early').onclick=()=>{by('now').value=clock(minute(by('now').value)-1);update()};
 by('extend').onclick=()=>{by('end').value=clock(minute(by('end').value)+5);update()};
 function loadExample(kind,restoreFocus=false){
   by('examples').open=false;
+  by('future').open=false;
+  for(const id of gapIds)by(id).value=by(id).defaultValue;
   for(const el of document.querySelectorAll('.fields input'))el.value=el.defaultValue;
   by('station').selectedIndex=0;by('release').selectedIndex=1;
   if(kind==='grace')by('now').value='14:14';
@@ -235,12 +320,16 @@ by('reset').onclick=()=>{pins=[];loadExample('fit');drawPins()};
 for(const el of document.querySelectorAll('.window-panel input,.window-panel select'))el.oninput=()=>{
   // Release confirmation refers to the booking originally assessed. An edited
   // start may be a different reservation; staff must explicitly reassess it.
-  if(el.id==='start'&&el.value!==previousStart){previousStart=el.value;by('release').value='pending'}
-  if(el.id==='station'){queue.forEach(j=>j.ready=false);by('release').value='pending';draw()}else update()
+  if(el.id==='station'||(el.id==='start'&&el.value!==previousStart)){
+    previousStart=by('start').value;
+    by('release').value='pending';
+    for(const id of gapIds)by(id).value='';
+  }
+  if(el.id==='station'){queue.forEach(j=>j.ready=false);draw()}else update()
 };
 // Unlock native controls only after a successful initial controller render.
 // A startup failure may leave partial DOM writes: turn them back into a neutral desk.
-const startupGates=['examples','reset','desk-actions','window','line','comparison','receipt-preview','policy-lens'];
+const startupGates=['examples','reset','desk-actions','window','line','comparison','receipt-preview','policy-lens','future'];
 try {
   draw();drawPins();
   for(const id of startupGates)by(id).inert=false;
@@ -248,6 +337,10 @@ try {
   for(const id of startupGates)by(id).inert=true;
   decision=null;snapshot='';pins=[];
   by('delay-tool').hidden=true;
+  by('future').hidden=true;
+  by('stress').disabled=true;
+  by('handover').disabled=true;
+  by('handover').onclick=null;
   by('policy-lens').hidden=true;
   by('policy-lens').open=false;
   by('policy-rows').innerHTML='';

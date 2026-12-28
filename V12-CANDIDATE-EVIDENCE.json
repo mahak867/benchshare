@@ -1,0 +1,27 @@
+{
+  "release": "v12-candidate",
+  "status": "Local review build. No deployment.",
+  "productionRelease": "v11",
+  "deploymentId": null,
+  "baseCommit": "94aa788e9f4527aba4ca62a9696c15ed934f9ef4",
+  "filesSha256": {
+    "desk.css": "1b9fa243c4479e521c636d01bb5c4e413c96395f665fe1a6671e57846fb1817b",
+    "desk.js": "136fde6802c5806c017d4795dd600aaa63ea32859f0c6551fe34a3b11ccd033e",
+    "index.html": "6808a402bb50f1970643fef7f255e5164f9f96e1f2ed5b8ebc940968389e2aa3",
+    "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc"
+  },
+  "archive": {
+    "name": "BenchShare-Amplify-v12-candidate.zip",
+    "sha256": "8e410da606af4f854d3b78cc08fbdf1bd596fe5fc77cd6da89bbad332c473df3"
+  },
+  "gzipBytes": 17607,
+  "gzipBudgetBytes": 18000,
+  "localChecks": {
+    "sourceTests": 78,
+    "repeatedControllerTestsOnDist": 23,
+    "syntheticPreviews": 2400,
+    "pairedDelays": 1200,
+    "changedGapBSelections": 25,
+    "scope": "Fictional inputs. No staff study, production use or judging prediction."
+  }
+}
