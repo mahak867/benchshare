@@ -25,7 +25,7 @@ This command requires the local package. To reproduce, check out the pinned upst
 
 ## Deployment boundary
 
-[Last verified production receipt before V14](V11-RELEASE-EVIDENCE.json) · [Static build inventory](V14-CANDIDATE-EVIDENCE.json) · [Amplify Basic limits](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html).
+[Verified V14 production deployment](V14-RELEASE-EVIDENCE.json) · [Static build inventory](V14-CANDIDATE-EVIDENCE.json) · [Amplify Basic limits](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html).
 
 Only the seven static files belong in the release ZIP. Neither a database nor customer data is required. Imported calendars, queued tickets and saved receipts stay local. The optional operator feed is off. No external API calls were used in its tests. No measured pilot benefit or AWS endorsement is implied.
 

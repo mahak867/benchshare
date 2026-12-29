@@ -2,11 +2,13 @@
 
 A vinyl cutter is free for 45 minutes. The first job in line needs 50. BenchShare helps a makerspace operator choose a ready ticket, explain the decision and find another opening for the person still waiting.
 
-**[Production on AWS Amplify](https://benchshare.amplify.app/)** runs [V11](V11-RELEASE-EVIDENCE.json). This branch contains the **V14 static build**. The last confirmed live deployment at packaging time is listed above. Use the shift comparison below to identify V14. Both versions use fictional data.
+**[Open BenchShare V14](https://benchshare.amplify.app/)** · [Try the shift comparison](https://benchshare.amplify.app/?demo=shift) · [Rehearse a one-minute delay](https://benchshare.amplify.app/?demo=minute)
+
+Verified on AWS Amplify Basic on 29 December 2026. [Production checks and deployment record](V14-RELEASE-EVIDENCE.json). All examples and benchmarks are fictional.
 
 ## Compare an entire shift
 
-Open the [local example](public/index.html?demo=shift) in a browser, or choose **Compare a shift** then **Try two-job example**. When served locally or on Amplify the shortcut is [the shift demo](https://benchshare.amplify.app/?demo=shift) after V14 deployment. The example has its own fictional queue. The current offer is protected. An unconfirmed or invalid desk cannot open the comparison.
+Open the [live example](https://benchshare.amplify.app/?demo=shift), or open `public/index.html` locally and choose **Compare a shift** then **Try two-job example**. The example has its own fictional queue. The current offer is protected. An unconfirmed or invalid desk cannot open the comparison.
 
 T2 needs 25 run minutes, T3 needs 40, and each needs ten minutes for setup and cleanup. At 15:15 the oldest ticket fits, but taking it leaves T3 with no opening. Moving T2 to 16:15 makes both jobs possible. The screen names the cost of those 40 additional run minutes. T2 waits an extra hour.
 
