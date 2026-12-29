@@ -1,0 +1,59 @@
+{
+  "release": "v14",
+  "status": "Active / Succeeded in AWS Amplify production",
+  "sourceCommit": "2dcd377fbab216c4becfdcf081bce1e6ce735463",
+  "reviewedPullRequest": 8,
+  "hosting": "AWS Amplify Gen 3 / prebuilt ZIP",
+  "productionUrl": "https://benchshare.amplify.app/",
+  "deploymentId": "6bl1q4bsus",
+  "previousDeploymentId": "y9ah9vphif",
+  "verificationDate": "2026-12-29",
+  "region": "us-east-1",
+  "plan": "Basic, overages disabled at deployment. No billing statement checked.",
+  "database": "None",
+  "gitSourceConnected": false,
+  "archive": {
+    "name": "BenchShare-Amplify-v14.zip",
+    "sha256": "1ac5cee4a5658744accb2995753cffa7d3da90f08414433bd4f48065808e1e0d"
+  },
+  "filesSha256": {
+    "desk.css": "623737c90afc913b09b7eadd624bca00bdeb8f932151a8e0284aebb7af1d2a4a",
+    "desk.js": "24894cdab6ba579e67b96baada5a98e1c03c6306f47e3f642234f81b5527f05a",
+    "index.html": "2c321385564f8f9381b8ec16ace23cec32a71f75480c7329b812f6b352c7e77d",
+    "match.js": "9496b17235da1837e0a0f9a6d5e4467140367fa9179e9c53d3d14fa98ab282bc",
+    "plan.js": "4c1ef0a629c344c115e490e71b8db2c33500ef7e5bcbd776c1b15c76e2de32ab",
+    "shift.css": "e9d2a8fa2e4994fad8cece27b0f386df03f96dd665a31e9e4f7c74dfcaa9f56d",
+    "shift.js": "4289aec2cc185a21e5b5e1cc98d8268b8c9509d6f6a21e337bb4696db7919b71"
+  },
+  "hashScope": "Matched the local build and ZIP before upload. Public verification covers the release marker, observed resources and interactions. No claim of remote byte equality.",
+  "localChecks": {
+    "sourceTests": 110,
+    "repeatedControllerTestsOnDist": 29,
+    "syntheticShifts": 16384,
+    "exhaustiveSmallCases": 14641,
+    "toolkitFiles": 101,
+    "backendTests": "Mock and fixture only",
+    "humanPilot": false
+  },
+  "publicChecks": {
+    "https://benchshare.amplify.app/": [
+      "The public home page loads desk.css?v=14. The desk offers T3 with a 14:50 finish.",
+      "Review one minute earlier protects the slot until 14:15. Pending staff confirmation also blocks release. Compare a shift is disabled during both holds.",
+      "When T2 is marked ready the offer becomes T2, clear at 14:40. Testing +21 minutes shows no fit at 14:36 without changing the current T2 offer or receipt.",
+      "Policy comparison shows strict FIFO has no offer, oldest feasible selects T2, and max run selects T3 with one bypass.",
+      "The shift planner preserves the current offer. Overlapping CSV rows disable export. A local sample CSV file correctly restores 25 vs 65 minutes in the separate fictional example. Escape returns focus to Compare a shift."
+    ],
+    "https://benchshare.amplify.app/?demo=shift": [
+      "One job / 25 minutes compared with two jobs / 65 minutes. T2 waits 60 extra minutes.",
+      "360px viewport has no page or dialog horizontal overflow. No warnings or errors observed in the browser log."
+    ],
+    "https://benchshare.amplify.app/?demo=minute": [
+      "80 planned minutes on time, 55 under an independent one-minute delay to A and 40 under the delay to B. T2 remains the current offer."
+    ]
+  },
+  "limitations": [
+    "Synthetic planning data only. No field pilot or fairness study.",
+    "Toolkit installation verified manually against the pinned AWS source. Organizer acceptance is unconfirmed.",
+    "Checks do not establish WCAG certification. The optional database exporter has only local tests."
+  ]
+}
